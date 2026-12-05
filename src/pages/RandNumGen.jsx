@@ -1,105 +1,87 @@
-import { Input } from "@heroui/input";
-import { useState } from "react";
-import { generateRandomNum } from "../logic/rand-number-generator/generateRandomNum"; //FUNCION QUE GENERA EL NUMERO ALEATORIO
+import { Input } from "@heroui/input"
+import { useEffect, useRef, useState } from "react"
+import { generateRandomNum } from "../logic/rand-number-generator/generateRandomNum"
+import Button from "../components/ui/Button"
+import Card from "../components/ui/Card"
+import GamePage from "../components/ui/GamePage"
+import Icon from "../components/ui/Icon"
+import { inputClassNames } from "../components/ui/fieldStyles"
 
 const RandNumGen = () => {
     const [minInputField, setMinInputField] = useState(0)
     const [maxInputField, setMaxInputField] = useState(0)
     const [result, setResult] = useState(null)
     const [showAlert, setShowAlert] = useState(false)
+    const alertTimeout = useRef(null)
 
-    // //FUNCION QUE GENERA EL NUMERO ALEATORIO
-    // const generateRandomNum = (min, max) => {
-    //     //VERIFICA QUE HAYA CONTENIDO EN LOS INPUTS
+    useEffect(() => () => clearTimeout(alertTimeout.current), [])
 
-
-    //     if ( parseInt(max) > 0 && parseInt(max) >= parseInt(min) ) {
-    //         min = Math.ceil(min);
-    //         max = Math.floor(max);
-    //         const randomNum = Math.floor(Math.random() * (max - min + 1) + min)
-    //         setShowAlert(false)
-    //         setResult(randomNum)
-    //     }else {
-    //         setResult(null)
-    //         setShowAlert(true)
-    //         setTimeout(() => {
-    //             setShowAlert(false)
-    //         }, 5000)
-    //     }
-    // }
-
-    const handleGenerateNum = (min,max) => {
-        const { result: newResult, showAlert: newShowAlert } = generateRandomNum({ min, max }) 
+    const handleGenerateNum = (min, max) => {
+        const { result: newResult, showAlert: newShowAlert } = generateRandomNum({ min, max })
 
         setResult(newResult)
         setShowAlert(newShowAlert)
-        
-        // console.log(newResult)
-        // console.log(newShowAlert)
 
+        clearTimeout(alertTimeout.current)
         if (newShowAlert) {
-            setTimeout(() => {
-                setShowAlert(false)
-            }, 5000)
+            alertTimeout.current = setTimeout(() => setShowAlert(false), 5000)
         }
-
     }
 
+    const hasResult = result !== null && result !== undefined && !showAlert
+
     return (
-        <div className="font-Inter-Variable text-white flex flex-col items-center gap-8 my-14">
-            <h1 className="text-5xl font-bold text-balance text-center">Bienvenido al Generador de Numeros Aleatorio</h1>
-            <p className="text-sm text-center max-w-xl px-2 text-balance">Ingresa número mínimo y máximo para escoger un número aleatorio</p>
+        <GamePage title="Número aleatorio" description="Define un mínimo y un máximo para sacar un número al azar.">
+            <Card className="flex flex-col gap-gutter-lg">
+                <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+                    <Input
+                        isRequired
+                        label="Número mínimo"
+                        labelPlacement="outside"
+                        placeholder="Número mínimo"
+                        value={minInputField}
+                        onValueChange={setMinInputField}
+                        classNames={inputClassNames}
+                    />
+                    <Input
+                        isRequired
+                        label="Número máximo"
+                        labelPlacement="outside"
+                        placeholder="Número máximo"
+                        value={maxInputField}
+                        onValueChange={setMaxInputField}
+                        classNames={inputClassNames}
+                    />
+                </div>
 
-            <div className="flex flex-col gap-4 justify-center items-center border-2 border-gray-700 p-4 rounded-2xl bg-gray-800">
-                <Input
-                    isRequired
-                    label= "Número mínimo"
-                    labelPlacement="outside-left"
-                    placeholder= "Número Mínimo"
-                    value={minInputField}
-                    onValueChange={setMinInputField}
-                    className="gap-2"
-                    // className="border-2 rounded-xl p-2 border-sky-700 bg-sky-900 w-auto min-w-28"
-                    classNames={{
-                        mainWrapper: "outline-none border-2 rounded-xl p-2 border-sky-700 bg-sky-900 w-full w-42",
-                        base: "flex justify-between",
-                        input: "outline-none",
-                    }}
-                />
-
-                <Input
-                    isRequired
-                    label= "Número máximo"
-                    labelPlacement="outside-left"
-                    placeholder= "Número máximo"
-                    value={maxInputField}
-                    onValueChange={setMaxInputField}
-                    className="gap-2"
-                    // className="border-2 rounded-xl p-2 border-sky-700 bg-sky-900 w-auto min-w-28"
-                    classNames={{
-                        mainWrapper: "outline-none border-2 rounded-xl p-2 border-sky-700 bg-sky-900 w-full w-42",
-                        base: "flex justify-between",
-                        input: "outline-none",
-                    }}
-                />
-
-                {!showAlert && 
-                    <p className="font-bold text-2xl text-white">{result}</p>
-                }
-
-                    {/* // ALERTA QUE INDICA QUE DEBEN HABER NUMEROS EN LOS INPUTS  */}
-                {showAlert && (
-                    <p className="text-white text-sm text-center">
-                        Debe ingresar números en la parte superior y el número mínimo debe ser menor al máximo.
+                <div className="flex min-h-40 flex-col items-center justify-center rounded-xl bg-surface-container-low p-6 text-center">
+                    <p className="font-label text-label-sm text-on-surface-variant">Resultado</p>
+                    <p aria-live="polite" className={`mt-2 w-full break-all font-mono tabular-nums text-on-surface ${String(result ?? "").length > 11 ? "text-headline-md md:text-display-lg-mobile" : "text-display-lg-mobile md:text-display-lg"}`}>
+                        {hasResult ? (
+                            <span key={result} className="inline-block animate-surface-enter">{result}</span>
+                        ) : (
+                            <span className="text-on-surface-variant">—</span>
+                        )}
                     </p>
+                    {!hasResult && !showAlert && (
+                        <p className="mt-2 font-body text-body-md text-on-surface-variant">Pulsa Generar para sacar un número.</p>
+                    )}
+                </div>
+
+                {showAlert && (
+                    <div role="alert" className="flex animate-fade-in items-start gap-3 rounded-xl bg-error-container p-4 text-on-error-container">
+                        <Icon name="error" className="text-title-lg" />
+                        <p className="font-body text-body-md">
+                            Debe ingresar números en la parte superior y el número mínimo debe ser menor al máximo.
+                        </p>
+                    </div>
                 )}
 
-                <button className="border-2 border-sky-400 bg-sky-500 rounded-2xl w-40 h-12 font-Inter-Variable font-bold animate-pulsing animate-iteration-count-infinite cursor-pointer mb-4" onClick={() => handleGenerateNum(minInputField,maxInputField)}>
+                <Button icon="casino" className="w-full sm:w-auto sm:self-end" onClick={() => handleGenerateNum(minInputField, maxInputField)}>
                     Generar
-                </button>
-
-            </div>
-        </div>
+                </Button>
+            </Card>
+        </GamePage>
     )
 }
 
