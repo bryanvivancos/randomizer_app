@@ -9,4 +9,8 @@ export default defineConfig({
     tsconfigPaths(),
     tailwindcss(),
   ],
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.js'],
+  },
 })
