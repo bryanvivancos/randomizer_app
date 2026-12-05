@@ -1,236 +1,203 @@
-import { useState } from "react"
-import DeleteButton from "../components/atoms/DeleteButton";
-import FieldsButton from "../components/atoms/FieldsButton";
-import WinnerModal from "../components/WinnerModal";
-import confetti from "canvas-confetti";
-import {Input, Textarea} from "@heroui/input";
-import { resetFields } from "../logic/roulette/storage/resetFields";
-import { useSaveToStorage } from "../hooks/hooks";
-import { selectWinner } from "../logic/roulette/selectWinner";
+import { useEffect, useRef, useState } from "react"
+import confetti from "canvas-confetti"
+import { Input, Textarea } from "@heroui/input"
+import WinnerModal from "../components/WinnerModal"
+import GamePage from "../components/ui/GamePage"
+import Card from "../components/ui/Card"
+import Button from "../components/ui/Button"
+import Icon from "../components/ui/Icon"
+import { inputClassNames, textareaClassNames } from "../components/ui/fieldStyles"
+import { resetFields } from "../logic/roulette/storage/resetFields"
+import { useSaveToStorage } from "../hooks/hooks"
+import { selectWinner } from "../logic/roulette/selectWinner"
 
+const ALERT_MS = 5000
 
 function Roulette() {
-
-    //Getting fields from Inputs LocalStorage
-        // const [inputFields, setInputFields] = useState([{ value: "" }])
+    // Participants typed one by one (persisted in localStorage)
     const [inputFields, setInputFields] = useState(() => {
-        const inputsFieldsFromStorage = window.localStorage.getItem("inputFields")
-        if (inputsFieldsFromStorage) {
-            const parsedFields = JSON.parse(inputsFieldsFromStorage);
-            if (Array.isArray(parsedFields) && parsedFields.length > 0) {
-                return parsedFields;
-            }
+        const fromStorage = window.localStorage.getItem("inputFields")
+        if (fromStorage) {
+            const parsed = JSON.parse(fromStorage)
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed
         }
         return [{ value: "" }]
     })
 
-    //Getting fields from TextArea LocalStorage
-        // const [textValue, setTextValue] = useState("")
-    const [textValue, setTextValue] = useState(() => {
-        const textValuesFromStorage = window.localStorage.getItem("textValue")
-        return textValuesFromStorage ? textValuesFromStorage : ""
-    })
+    // Participants typed in the textarea, one per line (persisted in localStorage)
+    const [textValue, setTextValue] = useState(() => window.localStorage.getItem("textValue") || "")
     const [noWinners, setInputWinners] = useState("")
     const [winners, setWinners] = useState([])
-    const [showModal, setShowModal] = useState(false) //enseña ganadores en modal
-    const [showAlert, setShowAlert] = useState(false) //enseña alerta si cantidad de ganadores no es la correcta
-    const [showTextareaAlert, setShowTextareaAlert] = useState(false)
+    const [showModal, setShowModal] = useState(false)
+    const [showAlert, setShowAlert] = useState(false)
+    const alertTimer = useRef(null)
 
-    // //Function to update number of winners
-        // const handleWinnerValue = (event) => {
-        //     setInputWinners(event.target.value)
-        // }
-    
-    //Function to update the value of an input field
-    const handleValueChange = (index, event) => {
-        const values = [...inputFields];
-        values[index].value = event;
-        setInputFields(values)
-    };
+    // Clear the pending alert timer on unmount
+    useEffect(() => () => clearTimeout(alertTimer.current), [])
 
-    //Function to add new input field
+    // Fire confetti once each time the winners modal opens (skipped for reduced motion)
+    useEffect(() => {
+        if (!showModal) return
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
+        confetti({ particleCount: 60, spread: 100, origin: { y: 0.8 } })
+    }, [showModal])
+
+    const handleValueChange = (index, value) => {
+        setInputFields((fields) => fields.map((field, i) => (i === index ? { ...field, value } : field)))
+    }
+
     const handleAddFields = () => {
-        setInputFields([...inputFields, { value: "" }])
+        setInputFields((fields) => [...fields, { value: "" }])
     }
 
-    //Function to remove input field
     const handleRemoveFields = (index) => {
-        const newInputFields = [...inputFields]
-        newInputFields.splice(index,1)
-        setInputFields(newInputFields)
+        setInputFields((fields) => fields.filter((_, i) => i !== index))
     }
 
-    //Manejo de Ganadores
-    const handleWinner = (noWinners) => {
+    const handleWinner = (count) => {
         const { showAlert: newAlert, winners: newWinners, showModal: newModal } = selectWinner({
-            noWinners:noWinners, 
-            inputsItem:inputFields, 
-            textArea: textValue})
+            noWinners: count,
+            inputsItem: inputFields,
+            textArea: textValue,
+        })
 
-        setShowAlert(newAlert)
+        clearTimeout(alertTimer.current)
+        setShowAlert(Boolean(newAlert))
         if (newAlert) {
-            setTimeout(() => {
-                setShowAlert(false)
-            },5000)
+            alertTimer.current = setTimeout(() => setShowAlert(false), ALERT_MS)
         }
-        setWinners(newWinners)
-        setShowModal(newModal)
+        setWinners(newWinners ?? [])
+        setShowModal(Boolean(newModal))
     }
 
-    // Guarda automáticamente inputFields
     useSaveToStorage({
         key: "inputFields",
-        value: JSON.stringify(inputFields) //json.stringify aqui porque si guarda el texto como strigify no devulve correctamente la cadena
+        value: JSON.stringify(inputFields),
     })
 
-    // Guarda automáticamente textValue
     useSaveToStorage({
         key: "textValue",
-        value: textValue
+        value: textValue,
     })
 
-
     return (
-        <div className="font-Inter-Variable text-white flex flex-col items-center gap-4 my-14">
-            <h1 className="text-5xl font-bold text-balance text-center">Bienvenido a Roulette</h1>
-            <p className="text-sm text-center max-w-xl px-2 text-balance">Ingresa los participantes y dale click al botón de debajo para escoger los ganadores aleatoriamente. SUERTE!</p>
-            <h2 className="text-xl font-bold">Ingresa los participantes uno por uno</h2>
-                
-            <div className="flex flex-col gap-4 justify-center items-center border-2 border-gray-700 p-4 rounded-2xl bg-gray-800 max-w-sm w-full">
+        <GamePage
+            title="Sorteo de grupo"
+            description="Ingresa los participantes, indica cuántos ganadores quieres y deja que el azar decida."
+        >
+            <Card as="section" aria-labelledby="participants-title" className="flex flex-col gap-gutter-md">
+                <h2 id="participants-title" className="font-title text-title-lg text-on-surface">Participantes uno por uno</h2>
 
-                {/* // INPUTS PARA INGRESAR PARTICIPANTES  */}
-                {inputFields.map((inputField, index) => (
-                    <div className="flex justify-center items-center gap-4 w-full px-2" key={index}>
-
-                        <Input
-                            isRequired 
-                            placeholder= "Ingresa un participante"
-                            value={inputField.value}
-                            onValueChange={(e) => handleValueChange(index,e)}
-                            onKeyDown={(e) => {  //funcion para que al presionar enter se agregue nuevo campo de input 
-                                if (e.key === "Enter") {
-                                    e.preventDefault()
-                                    if (inputField.value.trim() !== "") {
-                                        handleAddFields()
+                <div className="flex flex-col gap-gutter-sm">
+                    {inputFields.map((inputField, index) => (
+                        <div className="flex items-center gap-gutter-sm" key={index}>
+                            <Input
+                                isRequired
+                                aria-label={`Participante ${index + 1}`}
+                                placeholder="Ingresa un participante"
+                                value={inputField.value}
+                                onValueChange={(value) => handleValueChange(index, value)}
+                                onKeyDown={(e) => {
+                                    // Enter adds a new field when the current one is not empty
+                                    if (e.key === "Enter") {
+                                        e.preventDefault()
+                                        if (inputField.value.trim() !== "") handleAddFields()
                                     }
-                                }
-                            }}
-                            className="border-2 rounded-xl p-2 border-sky-700 bg-sky-900 min-w-28"
-                            classNames={{
-                                innerWrapper: "outline-none",
-                                mainWrapper: "outline-none",
-                                input: "outline-none"
-                            }}
-                        />
-
-                        {/* // BOTON PARA ELIMINAR CASILLA DE GANADORES */}
-                        <DeleteButton 
-                        onClick={() => handleRemoveFields(index)}/>
-                    </div>
-                ))}
-            
-                {/* // BONTON PARA AGREGAR CASILLA DE PARTICIPANTES  */}
-                <div className="flex gap-4 justify-">
-                    <FieldsButton
-                    onPress={handleAddFields}
-                    textOnBtn={"Añadir participante"}
-                    icon={"plus"}/>
-                    <FieldsButton
-                        onClick={() =>
-                            resetFields({
-                                item: "input",
-                                resetFns: { setFields: setInputFields }
-                            })
-                        }
-                        textOnBtn={"Reset"}
-                        icon={"restart-icon"}/>
+                                }}
+                                variant="flat"
+                                classNames={inputClassNames}
+                            />
+                            <Button
+                                variant="danger"
+                                size="icon"
+                                icon="delete"
+                                aria-label={`Eliminar participante ${index + 1}`}
+                                onClick={() => handleRemoveFields(index)}
+                            />
+                        </div>
+                    ))}
                 </div>
-            </div>
 
-            {/* // INGRESA LOS PARTICIPANTES EN UN TEXTAREA */}
-            <h2 className="text-xl font-bold">O ingresa a todos los participantes</h2>
+                <div className="flex flex-wrap gap-gutter-sm">
+                    <Button variant="secondary" size="sm" icon="add" onClick={handleAddFields}>
+                        Añadir participante
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        icon="restart_alt"
+                        onClick={() => resetFields({ item: "input", resetFns: { setFields: setInputFields } })}
+                    >
+                        Reiniciar
+                    </Button>
+                </div>
+            </Card>
 
-            <div className="flex flex-col gap-4 justify-center items-center border-2 border-gray-700 p-4 rounded-2xl bg-gray-800 max-w-sm w-full">
-
+            <Card as="section" aria-labelledby="textarea-title" className="flex flex-col gap-gutter-md">
+                <h2 id="textarea-title" className="font-title text-title-lg text-on-surface">O pega a todos los participantes</h2>
 
                 <Textarea
-                    onClick={() => setShowTextareaAlert(true)}
-                    labelPlacement="outside"
+                    aria-label="Lista de participantes"
                     placeholder="Ingresa a todos los participantes"
-                    description="❗ Importante: Ingresa un nombre uno debajo de otro para su correcto funcionamiento."
+                    description="Escribe un nombre por línea para que el sorteo funcione correctamente."
                     value={textValue}
-                    variant="underlined"
                     onValueChange={setTextValue}
-                    classNames={{
-                        input: "outline-none",
-                        inputWrapper:"border-2 rounded-xl p-4 border-sky-700 bg-sky-900",
-                        helperWrapper:`${showTextareaAlert ? "block" : ""} mt-2 text-balance text-gray-400 text-xs text-center`,
-                        // description:"text-balance text-gray-400 text-xs text-center"
-                    }}
+                    variant="flat"
+                    classNames={textareaClassNames}
                 />
-                <FieldsButton
-                        onClick={() =>
-                            resetFields({
-                                item: "textarea",
-                                resetFns: { setText: setTextValue }
-                            })
+
+                <div>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        icon="restart_alt"
+                        onClick={() => resetFields({ item: "textarea", resetFns: { setText: setTextValue } })}
+                    >
+                        Reiniciar
+                    </Button>
+                </div>
+            </Card>
+
+            <Card as="section" aria-labelledby="winners-title" variant="elevated" className="flex flex-col gap-gutter-md">
+                <h2 id="winners-title" className="font-title text-title-lg text-on-surface">Cantidad de ganadores</h2>
+
+                <Input
+                    isRequired
+                    aria-label="Cantidad de ganadores"
+                    placeholder="Cantidad de ganadores"
+                    inputMode="numeric"
+                    value={noWinners}
+                    onValueChange={setInputWinners}
+                    onKeyDown={(e) => {
+                        // Enter triggers the draw
+                        if (e.key === "Enter") {
+                            e.preventDefault()
+                            if (noWinners.trim() !== "") handleWinner(noWinners)
                         }
-                        textOnBtn={"Reset"}
-                        icon={"restart-icon"}/>
-            </div>
+                    }}
+                    variant="flat"
+                    classNames={{ ...inputClassNames, input: `${inputClassNames.input} font-mono` }}
+                />
 
+                {showAlert && (
+                    <div
+                        role="alert"
+                        className="flex animate-fade-in items-start gap-gutter-sm rounded-xl bg-error-container p-4 text-on-error-container"
+                    >
+                        <Icon name="error" className="text-title-lg" />
+                        <p className="font-body text-body-md">
+                            La cantidad de ganadores a escoger debe ser un número, menor a la cantidad de participantes y solo 1 campo de ingreso debe estar activado.
+                        </p>
+                    </div>
+                )}
 
-            {/* // INPUT PARA INGRESAR CANTIDAD DE GANADORES */}
-            <h2 className="text-xl font-bold">Ingresa la cantidad de ganadores</h2>
-            
-            <Input
-                isRequired
-                placeholder= "Cantidad de ganadores"
-                value={noWinners}
-                onValueChange={setInputWinners}
-                onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                        e.preventDefault()
-                        if (noWinners.trim() !== "") {
-                            handleWinner(noWinners)
-                        }
-                    }
-                }}
-                className="border-2 rounded-xl p-2 border-sky-700 bg-sky-900 w-auto min-w-28"
-                classNames={{
-                    innerWrapper: "outline-none",
-                    mainWrapper: "outline-none",
-                    input: "outline-none"
-                }}
-            />
+                <Button icon="casino" className="w-full" onClick={() => handleWinner(noWinners)}>
+                    Sortear ganadores
+                </Button>
+            </Card>
 
-            {/* // ALERTA QUE INDICA QUE LA CANTIDAD DE GANADORES DEBE SER MENOR A LA CANTIDAD DE PARTICIPANTES  */}
-            {showAlert && (
-                <p className="text-white text-sm text-center w-2xl">
-                    La cantidad de ganadores a escoger debe ser un número, menor a la cantidad de participantes y solo 1 campo de ingreso debe esta activado.
-                </p>
-            )}
-
-            {/* // BOTON PARA ESCOGER GANADORES */}
-            <button 
-                className="border-2 border-sky-400 bg-sky-500 rounded-2xl w-40 h-12  font-Inter-Variable font-bold animate-pulsing animate-iteration-count-infinite cursor-pointer mt-4" 
-                onClick={() => handleWinner(noWinners)}
-                >
-                Ganador/es
-            </button>
-
-            {/* // ENSEÑA MODAL CON LOS GANADORES */}
-            {showModal && (
-                confetti({
-                    particleCount: 60,
-                    spread: 100,
-                    origin: { y: 0.8 }
-                }),
-                <WinnerModal 
-                    winners={winners}
-                    onClose={() => setShowModal(false)}/>
-            )}
-        </div>
+            {showModal && <WinnerModal winners={winners} onClose={() => setShowModal(false)} />}
+        </GamePage>
     )
 }
 

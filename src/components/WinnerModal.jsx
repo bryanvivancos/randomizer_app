@@ -1,74 +1,91 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
+import { createPortal } from "react-dom"
+import Button from "./ui/Button"
+import Icon from "./ui/Icon"
 
 const WinnerModal = ({ winners, onClose }) => {
+    const closeRef = useRef(null)
+    const listRef = useRef(null)
+
+    const onCloseRef = useRef(onClose)
 
     useEffect(() => {
-        // Forzar scroll al top
-        window.scrollTo(0, 0);
-        //Bloquear scroll al renderizar componente
+        onCloseRef.current = onClose
+    })
+
+    // Mount only: while open the app behind is inert and unscrollable; closing
+    // restores focus to the element that opened the dialog.
+    useEffect(() => {
+        const opener = document.activeElement
+        const appRoot = document.getElementById("root")
+        const previousOverflow = document.body.style.overflow
+        appRoot?.setAttribute("inert", "")
         document.body.style.overflow = "hidden"
-        
-        // Función que cierra modal al presionar ESC
-        const handleEsc = (e) => {
-            if (e.key === "Escape") {
-                onClose();
+        closeRef.current?.focus({ preventScroll: true })
+
+        const handleKeyDown = (e) => {
+            if (e.key === "Escape") onCloseRef.current()
+            // Keep Tab inside the dialog: it alternates between the winners list and "Close"
+            if (e.key === "Tab") {
+                e.preventDefault()
+                const next = document.activeElement === closeRef.current ? listRef : closeRef
+                next.current?.focus()
             }
-        };
-        
-        //Agrega el listener de la teclas
-        window.addEventListener("keydown", handleEsc)
+        }
+        window.addEventListener("keydown", handleKeyDown)
 
-        //Cleanup
         return () => {
-            window.removeEventListener("keydown", handleEsc)
-            //Restaurar scroll al desmontar componente
-            document.body.style.overflow = ""
+            window.removeEventListener("keydown", handleKeyDown)
+            document.body.style.overflow = previousOverflow
+            appRoot?.removeAttribute("inert")
+            opener?.focus?.()
         }
-    }, [onClose])
+    }, [])
 
-    //Detectar click en el fondo
-    const handleBackgroundClick = (e) => {  
-        if (e.target === e.currentTarget) {
-            onClose()
-        }
+    // Close only when the backdrop itself is clicked
+    const handleBackgroundClick = (e) => {
+        if (e.target === e.currentTarget) onClose()
     }
 
-    // useEffect(() => {
-    //     // Forzar scroll al top
-    //     window.scrollTo(0, 0);
-    //     //Bloquear scroll al renderizar componente
-    //     document.body.style.overflow = "hidden"
-    //     return () => {
-    //         //Restaurar scroll al desmontar componente
-    //         document.body.style.overflow = ""
-    //     }
-    // }, [])
+    // Portal to <body>: the page entrance animation uses `transform`, which would
+    // otherwise become the containing block of this fixed overlay.
+    return createPortal(
+        <div
+            className="fixed inset-0 z-50 grid grid-cols-[minmax(0,1fr)] animate-fade-in place-items-center justify-items-center overflow-y-auto bg-scrim/60 p-gutter-md"
+            onClick={handleBackgroundClick}
+        >
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="winner-modal-title"
+                className="flex w-full min-w-0 max-w-md animate-surface-enter flex-col items-center gap-gutter-md rounded-xl bg-surface-container-lowest p-6 text-on-surface shadow-card md:p-8"
+            >
+                <span className="inline-flex size-14 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
+                    <Icon name="trophy" className="text-display-lg-mobile" />
+                </span>
+                <h2 id="winner-modal-title" className="font-display text-title-lg text-on-surface">
+                    {winners.length === 1 ? "Ganador" : "Ganadores"}
+                    <span className="ml-2 font-mono text-label-lg text-on-surface-variant">({winners.length})</span>
+                </h2>
 
-
-return (
-        <section className="absolute w-dvw h-dvh top-0 left-0 grid place-items-center bg-[#000000b3] overflow-hidden"
-            onClick={handleBackgroundClick}>
-            <div className="bg-sky-700 h-auto w-72 border-2 border-sky-500 rounded-2xl flex flex-col justify-center items-center gap-4 py-8">
-
-                <h2 className="font-Inter-Variable font-bold text-xl">Ganador/es:</h2>
-                
-                <ul className= "text-center">
-                    {winners.map((w, i) => <li key={i}>{w}</li>)}
+                <ul ref={listRef} tabIndex={0} aria-label="Lista de ganadores" className="flex max-h-[45dvh] w-full flex-col gap-gutter-sm overflow-y-auto rounded-xl">
+                    {winners.map((winner, i) => (
+                        <li
+                            key={i}
+                            className="flex shrink-0 items-center gap-gutter-sm rounded-xl bg-surface-container-low px-4 py-3 font-title text-title-lg text-on-surface"
+                        >
+                            <Icon name="trophy" className="text-primary" />
+                            <span className="min-w-0 wrap-anywhere">{winner}</span>
+                        </li>
+                    ))}
                 </ul>
-                <button 
-                    className="border-2 border-sky-500 bg-sky-950 py-2 px-4 rounded-2xl cursor-pointer"
-                    onClick={onClose}
-                    >
-                    Cerrar
-                </button>
 
-                {/* <footer>
-                    <button className="font-Inter-Variable font-bold text-xs">
-                        Nuevo Juego
-                    </button>
-                </footer> */}
+                <Button ref={closeRef} onClick={onClose} className="w-full">
+                    Cerrar
+                </Button>
             </div>
-        </section>
+        </div>,
+        document.body,
     )
 }
 
