@@ -1,5 +1,3 @@
-import { Navigate } from "react-router-dom"
-
 export const asignSecretFriend = ({ participants }) => {
     
     // const textInputsStr = participants.replace(/[\r\n]+/g," ") //eliminando saltos de linea

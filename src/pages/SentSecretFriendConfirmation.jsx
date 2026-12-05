@@ -1,64 +1,74 @@
-import { Input } from "@heroui/input"
-import { useLocation, useNavigate } from "react-router-dom"
+import { Navigate, useLocation, useNavigate } from "react-router-dom"
+import GamePage from "../components/ui/GamePage"
+import Card from "../components/ui/Card"
+import Button from "../components/ui/Button"
+import Icon from "../components/ui/Icon"
 
 export const SentSecretFriendConfirmation = () => {
-	const { state } = useLocation()
-	const navigate = useNavigate()
+    const { state } = useLocation()
+    const navigate = useNavigate()
 
-	// if (!state) {
-	// 	return <div> No hay datos disponibles </div>
-	// }
+    if (!state) return <Navigate to="/secret-friend" replace />
 
-	const { asigns, bucket, organizer, eventDate } = state
+    const { asigns, bucket, organizer, eventDate } = state
 
-	// restamos 1 unidad al event.month porque date los meses empiezan a contabilizar desde 0
-	let monthOfTheEvent = eventDate.date.month - 1
-	// instancias Date
-	let displayedDate = new Date(eventDate.date.year, monthOfTheEvent, eventDate.date.day)
-	// instanciamos la fecha y formateamos a español 
-	let esDisplayedDate = new Intl.DateTimeFormat("es",{
-		weekday:'long', day:'2-digit', month:'long', year:'numeric'
-	}).format(displayedDate)
+    // Date months are 0-based, CalendarDate months are 1-based
+    const displayedDate = new Date(eventDate.date.year, eventDate.date.month - 1, eventDate.date.day)
+    const esDisplayedDate = new Intl.DateTimeFormat("es", {
+        weekday: "long", day: "2-digit", month: "long", year: "numeric",
+    }).format(displayedDate)
 
+    return (
+        <GamePage
+            title="Amigo secreto"
+            description="El sorteo está listo. Estos son los participantes y los datos del evento."
+            backTo="/secret-friend"
+            backLabel="Editar datos"
+        >
+            <Card className="flex flex-col gap-gutter-md">
+                <h2 className="font-title text-title-lg text-on-surface">Resumen del evento</h2>
+                <dl className="grid gap-gutter-md sm:grid-cols-3">
+                    <div className="min-w-0 wrap-anywhere">
+                        <dt className="font-label text-label-sm text-on-surface-variant">Organizador</dt>
+                        <dd className="font-body text-body-lg text-on-surface">{organizer.input}</dd>
+                    </div>
+                    <div className="min-w-0 wrap-anywhere">
+                        <dt className="font-label text-label-sm text-on-surface-variant">Presupuesto</dt>
+                        <dd className="font-mono text-body-lg text-on-surface">{bucket.amount}</dd>
+                    </div>
+                    <div className="min-w-0 wrap-anywhere">
+                        <dt className="font-label text-label-sm text-on-surface-variant">Fecha</dt>
+                        <dd className="font-mono text-body-lg text-on-surface first-letter:uppercase">{esDisplayedDate}</dd>
+                    </div>
+                </dl>
+            </Card>
 
-	return (
-		<div className="font-Inter-Variable text-white flex flex-col items-center gap-4 my-14">
+            <Card className="flex flex-col gap-gutter-md">
+                <h2 className="font-title text-title-lg text-on-surface">Participantes</h2>
+                <div className="flex items-start gap-3 rounded-xl bg-surface-variant p-4 text-on-surface-variant">
+                    <Icon name="info" className="text-title-lg" />
+                    <p className="font-body text-body-md">
+                        El envío por correo electrónico estará disponible próximamente.
+                    </p>
+                </div>
+                <ul className="flex flex-col gap-2">
+                    {Object.keys(asigns).map(person => (
+                        <li key={person} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-container-low p-3">
+                            <span className="min-w-0 wrap-anywhere font-body text-body-md text-on-surface">{person}</span>
+                            <div className="ml-auto flex shrink-0 items-center gap-2">
+                                <span className="rounded-full bg-surface-variant px-3 py-1 font-label text-label-sm text-on-surface-variant">
+                                    Próximamente
+                                </span>
+                                <Button size="sm" disabled>Enviar</Button>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            </Card>
 
-			<h1 className="text-5xl font-bold text-balance text-center">Amigo Secreto</h1>
-
-			{/* // INGRESA LOS PARTICIPANTES EN UN TEXTAREA */}
-			<h2 className="text-xl font-bold mb-4">Envíale a cada participante su amigo secreto</h2>
-
-			<div className="max-w-2xl">
-				<h3>{`Organizador: ${organizer.input}`}</h3>
-				<h3>{`Presupuesto: ${bucket.amount}`}</h3>
-				<h3>{`Fecha: ${esDisplayedDate}`}</h3>
-
-				<ul className="space-y-2 mt-8">
-					{Object.entries(asigns).map(([person, secretFriend]) =>(
-						<li key={person} className="mb-4">
-							<span>{person}</span>
-							<div className="flex gap-4">
-								<Input
-									isRequired 
-									placeholder= "Ingresa email del participante"
-									className="border-2 rounded-xl p-2 border-sky-700 bg-sky-900 min-w-28"
-									classNames={{
-										input: "outline-none"
-									}}
-								/>
-								<button className="border-2 border-sky-400 bg-sky-500 rounded-2xl px-4  font-Inter-Variable font-bold cursor-pointer">
-									Enviar
-								</button>
-							</div>
-						</li>
-					))}
-				</ul>
-
-				<button className="p-2 font-Inter-Variable font-bold cursor-pointer text-slate-400" onClick={() => {navigate(-1)}} >
-					← Regresar
-				</button>	
-			</div>
-		</div>
-	)
+            <div>
+                <Button variant="ghost" icon="arrow_back" onClick={() => navigate(-1)}>Regresar</Button>
+            </div>
+        </GamePage>
+    )
 }
