@@ -1,53 +1,32 @@
-import { FOOTER_DESCRIPTION, LINKEDIN, INSTAGRAM, GITHUB } from "../CONSTANTS";
-import sprite from '/assets/sprite.svg';
+import { LINKEDIN, INSTAGRAM, GITHUB } from "../CONSTANTS"
+import sprite from "/assets/sprite.svg"
 
-const Footer = () => { 
-    const year = new Date().getFullYear()
+const socials = [
+    { label: "LinkedIn", href: LINKEDIN, icon: "linkedin" },
+    { label: "GitHub", href: GITHUB, icon: "github" },
+    { label: "Instagram", href: INSTAGRAM, icon: "instagram" },
+]
 
-    return (
-        <footer className="text-white font-Quick flex flex-col items-center gap-0 mb-4 mt-14">
+const Footer = () => (
+    <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-gutter-md px-gutter-md py-gutter-md md:px-page-margin md:py-gutter-lg">
+        <span className="font-label text-label-sm text-on-surface-variant">
+            Randomizer · Minijuegos para decidir en grupo · © {new Date().getFullYear()} Bryan Vivanco
+        </span>
+        <nav aria-label="Enlaces del autor" className="flex items-center gap-gutter-md">
+            {socials.map(({ label, href, icon }) => (
+                <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-6 items-center gap-gutter-xs rounded-full py-1 font-label text-label-sm text-on-surface-variant transition-colors duration-state-change hover:text-primary"
+                >
+                    <svg className="size-4" aria-hidden="true"><use href={`${sprite}#${icon}`} /></svg>
+                    {label}
+                </a>
+            ))}
+        </nav>
+    </footer>
+)
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="flex flex-col items-center justify-center gap-4">
-
-                    <img src="/IMG-20230911-WA0113.webp" alt="bryan image" 
-                    className= "rounded-full max-w-10 md:max-w-16"/>
-
-                    <p className="text-xs text-center max-w-80">
-                        {FOOTER_DESCRIPTION}
-                    </p>
-                </div>
-                <div className="flex flex-col items-center gap-2">
-                    <h3 className= "font-bold">Enlaces de interes</h3>
-                    
-                    <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className= "hover:text-emerald-300 text-xs flex gap-2">
-                        <svg className="group-hover:animate-slide-in-left size-4 text-white">
-                            <use href={`${sprite}#linkedin`}/>
-                        </svg> LinkedIn
-                    </a>
-                    <a href={GITHUB} target="_blank" rel="noopener noreferrer"  className= "hover:text-emerald-300 text-xs flex gap-2">
-                        <svg className="group-hover:animate-slide-in-left size-4">
-                            <use href={`${sprite}#github`}/>
-                        </svg> Github
-                    </a>
-                    <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer"  className= "hover:text-emerald-300 text-xs flex gap-2">
-                        <svg className="group-hover:animate-slide-in-left size-4">
-                            <use href={`${sprite}#instagram`}/>
-                        </svg> Instagram
-                    </a>
-                    
-                </div>
-            </div>
-
-            <a href="https://github.com/bryanvivancos/randomizer_app"
-            target="_blank">
-                <p className="text-xs text-center mt-8 md:mt-12 text-gray-300">
-                    © 2020-{year} <span>Desarrollado con ❤️ por Bryan Vivanco</span>
-                </p>
-            </a>
-            <span className="text-xs text-gray-300">Perú</span>
-        </footer>
-    )
-}
-
-export default Footer;
+export default Footer

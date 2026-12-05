@@ -1,22 +1,289 @@
 @import "tailwindcss";
 
-@plugin "@midudev/tailwind-animations";
+/* Dark mode is driven by <html data-theme="dark"> (set before first paint, see index.html). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-@font-face {
-    font-family: "Inter-Italic";
-    src: url("src/assets/fonts/Inter-Italic-VariableFont_opsz,wght.woff2");
-    font-style: normal;
-    font-display: swap;
+/* ------------------------------------------------------------------
+   Semantic design tokens. Values come from the reference palettes.
+   Components only use the semantic names (bg-surface, text-on-surface…),
+   never raw colors, so both themes work everywhere.
+------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  --primary: #006495;
+  --on-primary: #ffffff;
+  --primary-container: #00a6f4;
+  --on-primary-container: #003856;
+  --secondary: #555f6f;
+  --on-secondary: #ffffff;
+  --secondary-container: #d6e0f3;
+  --on-secondary-container: #596373;
+  --tertiary: #8c5000;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #e58607;
+  --on-tertiary-container: #512b00;
+  --error: #ba1a1a;
+  --on-error: #ffffff;
+  --error-container: #ffdad6;
+  --on-error-container: #93000a;
+  --background: #f9f9f9;
+  --on-background: #1a1c1c;
+  --surface: #f9f9f9;
+  --surface-dim: #dadada;
+  --surface-bright: #f9f9f9;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f3f3f3;
+  --surface-container: #eeeeee;
+  --surface-container-high: #e8e8e8;
+  --surface-container-highest: #e2e2e2;
+  --on-surface: #1a1c1c;
+  --surface-variant: #dae3ef;
+  --on-surface-variant: #3e4851;
+  --outline: #6e7882;
+  --outline-variant: #bec8d3;
+  --inverse-surface: #2f3131;
+  --inverse-on-surface: #f0f1f1;
+  --inverse-primary: #90cdff;
+  --scrim: #000000;
+
+  /* Single-value tokens in the reference */
+  --accent: #1f2937;
+  --on-accent: #ffffff;
+  --success: #15803d;
+  --on-success: #ffffff;
+  --warning: #b45309;
+  --on-warning: #ffffff;
+
+  --shadow-card: 0 4px 24px rgb(0 0 0 / 0.04);
+  --shadow-chip: 0 2px 8px rgb(0 0 0 / 0.03);
 }
 
-@font-face {
-    font-family: "Inter-Variable";
-    src: url("src/assets/fonts/Inter-VariableFont_opsz,wght.woff2");
-    font-style: normal;
-    font-display: swap;
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --primary: #90cdff;
+  --on-primary: #003450;
+  --primary-container: #00a6f4;
+  --on-primary-container: #003856;
+  --secondary: #bdc7d9;
+  --on-secondary: #27313f;
+  --secondary-container: #404a59;
+  --on-secondary-container: #afb9cb;
+  --tertiary: #ffb874;
+  --on-tertiary: #4b2800;
+  --tertiary-container: #e58607;
+  --on-tertiary-container: #512b00;
+  --error: #ffb4ab;
+  --on-error: #690005;
+  --error-container: #93000a;
+  --on-error-container: #ffdad6;
+  --background: #121414;
+  --on-background: #e2e2e2;
+  --surface: #121414;
+  --surface-dim: #121414;
+  --surface-bright: #38393a;
+  --surface-container-lowest: #0c0f0f;
+  --surface-container-low: #1a1c1c;
+  --surface-container: #1e2020;
+  --surface-container-high: #282a2b;
+  --surface-container-highest: #333535;
+  --on-surface: #e2e2e2;
+  --surface-variant: #3e4851;
+  --on-surface-variant: #bec8d3;
+  --outline: #88929c;
+  --outline-variant: #3e4851;
+  --inverse-surface: #e2e2e2;
+  --inverse-on-surface: #2f3131;
+  --inverse-primary: #006495;
+  --scrim: #000000;
+
+  /* The reference gives one accent value (#1F2937), which would vanish on a
+     #121414 surface. In dark mode we use the palette's inverse pair instead. */
+  --accent: #e2e2e2;
+  --on-accent: #2f3131;
+  --success: #15803d;
+  --on-success: #ffffff;
+  --warning: #b45309;
+  --on-warning: #ffffff;
+
+  --shadow-card: 0 4px 24px rgb(0 0 0 / 0.4);
+  --shadow-chip: 0 2px 8px rgb(0 0 0 / 0.25);
+}
+
+/* ------------------------------------------------------------------
+   Tailwind theme: expose tokens as utilities (bg-surface, text-primary…)
+------------------------------------------------------------------- */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-tertiary: var(--tertiary);
+  --color-on-tertiary: var(--on-tertiary);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+  --color-background: var(--background);
+  --color-on-background: var(--on-background);
+  --color-surface: var(--surface);
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-on-surface: var(--on-surface);
+  --color-surface-variant: var(--surface-variant);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-inverse-surface: var(--inverse-surface);
+  --color-inverse-on-surface: var(--inverse-on-surface);
+  --color-inverse-primary: var(--inverse-primary);
+  --color-scrim: var(--scrim);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-on-success: var(--on-success);
+  --color-warning: var(--warning);
+  --color-on-warning: var(--on-warning);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-chip: var(--shadow-chip);
 }
 
 @theme {
-    --font-Inter-Italic: "Inter-Italic", sans-serif;
-    --font-Inter-Variable: "Inter-Variable", sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-headline: "Space Grotesk", sans-serif;
+  --font-title: "Space Grotesk", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Inter", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  --text-display-lg: 44px;
+  --text-display-lg--line-height: 48px;
+  --text-display-lg--letter-spacing: -0.75px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.5px;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-headline-lg: 32px;
+  --text-headline-lg--line-height: 38px;
+  --text-headline-lg--letter-spacing: -0.5px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 30px;
+  --text-headline-md--letter-spacing: -0.25px;
+  --text-headline-md--font-weight: 600;
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 26px;
+  --text-title-lg--letter-spacing: -0.15px;
+  --text-title-lg--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--font-weight: 400;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-label-sm--font-weight: 500;
+  --text-mono-md: 13px;
+  --text-mono-md--line-height: 18px;
+  --text-mono-md--font-weight: 500;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+
+  --ease-state-change: ease-out;
+  --ease-card-hover: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+
+  --animate-surface-enter: surface-enter 260ms cubic-bezier(0.2, 0, 0, 1) both;
+  --animate-fade-in: fade-in 160ms ease-out both;
+
+  @keyframes surface-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@utility duration-state-change { transition-duration: 120ms; }
+@utility duration-card-hover { transition-duration: 220ms; }
+@utility duration-surface-enter { transition-duration: 260ms; }
+
+@layer base {
+  html { background-color: var(--surface); }
+  body {
+    background-color: var(--surface);
+    color: var(--on-surface);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
+}
+
+/* Material Symbols (subset loaded from Google Fonts in index.html). We use our own
+   class: Google's unlayered `.material-symbols-outlined` rule would force 24px. */
+@layer components {
+.app-icon {
+  font-family: "Material Symbols Outlined";
+  /* !important: text-size utilities used to size icons also set weight and tracking */
+  font-weight: 400 !important;
+  letter-spacing: normal !important;
+  font-style: normal;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-feature-settings: "liga";
+  -webkit-font-feature-settings: "liga";
+  user-select: none;
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

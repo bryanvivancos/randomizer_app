@@ -1,15 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/playing_cards.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Randomizer: sorteos, números aleatorios y amigo secreto para decidir en grupo, sin cuentas." />
     <title>Randomizer</title>
+    <!-- Resolve the theme before first paint to avoid a flash. Keep in sync with src/hooks/useTheme.js -->
+    <script>
+      (function () {
+        var theme = 'light'
+        try {
+          var stored = window.localStorage.getItem('theme')
+          if (stored === 'light' || stored === 'dark') theme = stored
+          else if (window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark'
+        } catch (e) {
+          if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark'
+        }
+        document.documentElement.setAttribute('data-theme', theme)
+      })()
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,arrow_back,arrow_forward,bolt,calendar_today,casino,dark_mode,delete,error,extension,groups,info,light_mode,playing_cards,redeem,restart_alt,trophy&display=block" rel="stylesheet" />
   </head>
-  <body class="bg-gradient-to-b from-black via-sky-950 to-sky-950 min-h-dvh ">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
-
-<!-- bg-gradient-to-b from-black via-sky-950 to-sky-800  -->
