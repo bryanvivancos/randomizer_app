@@ -1,0 +1,55 @@
+# Local development configuration for the Secret Friend backend.
+project_id = "randomizer_app"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[storage]
+enabled = true
+file_size_limit = "1MiB"
+
+# Secret Friend has no accounts. The service only runs so the local stack issues the
+# anon and service role keys that hosted projects have.
+[auth]
+enabled = true
+enable_signup = false
+
+# Secret Friend uses neither realtime nor mail.
+[realtime]
+enabled = false
+
+[local_smtp]
+enabled = false
+
+[studio]
+enabled = true
+port = 54323
+
+[analytics]
+enabled = false
+
+[edge_runtime]
+enabled = true
+deno_version = 2
+
+# The browser calls the function without an API key; every action checks its own token.
+[functions.secret-friend]
+verify_jwt = false
+entrypoint = "./functions/secret-friend/index.js"
+
+# Called by Supabase Cron and protected by the CLEANUP_SECRET header.
+[functions.secret-friend-cleanup]
+verify_jwt = false
+entrypoint = "./functions/secret-friend-cleanup/index.js"
