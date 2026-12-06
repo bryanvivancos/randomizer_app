@@ -1,5 +1,8 @@
 // Single source of truth for the home grid. To add a minigame: add an entry here
 // and register its route in src/main.jsx.
+// Secret Friend stays paused unless the build opts in explicitly.
+const secretFriendEnabled = import.meta.env.VITE_SECRET_FRIEND_ENABLED === "true"
+
 export const CATEGORIES = [
     { id: "all", label: "Todos" },
     { id: "grupos", label: "Grupos" },
@@ -11,7 +14,9 @@ export const GAMES = [
     {
         id: "secret-friend",
         title: "Amigo secreto",
-        description: "Pronto podrás repartir parejas al azar para Navidad con los participantes, el presupuesto y la fecha del evento.",
+        description: secretFriendEnabled
+            ? "Sortea quién regala a quién y comparte un enlace personal con cada participante."
+            : "Pronto podrás repartir parejas al azar para Navidad con los participantes, el presupuesto y la fecha del evento.",
         meta: "Mín. 3 personas",
         badge: "Especial Navidad",
         icon: "redeem",
@@ -19,8 +24,8 @@ export const GAMES = [
         cta: "Organizar intercambio",
         categories: ["navidad", "grupos"],
         featured: true,
-        // Paused until its functional review: the card shows "Próximamente" and routes redirect home
-        available: false,
+        // When paused the card shows "Próximamente" and its routes redirect home
+        available: secretFriendEnabled,
     },
     {
         id: "roulette",

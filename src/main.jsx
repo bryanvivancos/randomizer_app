@@ -8,35 +8,30 @@ import Roulette from './pages/Roulette'
 import NotFound from './pages/NotFound'
 import "./index.css"
 import RandNumGen from './pages/RandNumGen'
-import { ProtectedRoute, SecretFriend } from './pages/SecretFriend'
-import { SentSecretFriendConfirmation } from './pages/SentSecretFriendConfirmation'
-import { SecretFriendProvider } from "./contexts/SecretFriendContext"
+import SecretFriend from './pages/SecretFriend'
+import SecretFriendAdmin from './pages/SecretFriendAdmin'
+import SecretFriendReveal from './pages/SecretFriendReveal'
+
+const secretFriendRoutes = [
+	{ path: '/secret-friend', page: <SecretFriend /> },
+	{ path: '/secret-friend/admin/:token', page: <SecretFriendAdmin /> },
+	{ path: '/secret-friend/reveal/:token', page: <SecretFriendReveal /> },
+]
 
 createRoot(document.getElementById('root')).render(
 	<StrictMode>
 		<HashRouter>
-			<SecretFriendProvider>
-				<Routes>
-					<Route element={<Layout />}>
-						<Route path='/' element={<App />} />
-						<Route path='/roulette' element={<Roulette />} />
-						<Route path='/rand-num-generator' element={<RandNumGen />} />
-						<Route path='/secret-friend' element={
-							<AvailableGame id='secret-friend'>
-								<SecretFriend />
-							</AvailableGame>
-						} />
-						<Route path='/secret-friend-sent-confirmation' element={
-							<AvailableGame id='secret-friend'>
-								<ProtectedRoute>
-									<SentSecretFriendConfirmation />
-								</ProtectedRoute>
-							</AvailableGame>
-						} />
-						<Route path='/*' element={<NotFound />} />
-					</Route>
-				</Routes>
-			</SecretFriendProvider>
+			<Routes>
+				<Route element={<Layout />}>
+					<Route path='/' element={<App />} />
+					<Route path='/roulette' element={<Roulette />} />
+					<Route path='/rand-num-generator' element={<RandNumGen />} />
+					{secretFriendRoutes.map(({ path, page }) => (
+						<Route key={path} path={path} element={<AvailableGame id='secret-friend'>{page}</AvailableGame>} />
+					))}
+					<Route path='/*' element={<NotFound />} />
+				</Route>
+			</Routes>
 		</HashRouter>
 	</StrictMode>,
 )

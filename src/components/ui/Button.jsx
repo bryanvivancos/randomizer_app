@@ -17,8 +17,8 @@ const sizes = {
     icon: "size-10 shrink-0",
 }
 
-// Renders a <Link> when `to` is given, otherwise a <button>.
-const Button = ({ variant = "primary", size = "md", icon, trailingIcon, to, className = "", children, type = "button", ...props }) => {
+// Renders a <Link> when `to` is given, an <a> when `href` is given, otherwise a <button>.
+const Button = ({ variant = "primary", size = "md", icon, trailingIcon, to, href, className = "", children, type = "button", ...props }) => {
     const classes = `${base} ${variants[variant]} ${sizes[size]} ${className}`
     const content = (
         <>
@@ -29,6 +29,7 @@ const Button = ({ variant = "primary", size = "md", icon, trailingIcon, to, clas
     )
 
     if (to) return <Link to={to} className={classes} {...props}>{content}</Link>
+    if (href) return <a href={href} className={classes} {...props}>{content}</a>
     return <button type={type} className={classes} {...props}>{content}</button>
 }
 
