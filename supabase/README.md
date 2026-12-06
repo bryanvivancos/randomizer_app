@@ -52,3 +52,7 @@ Check the current free-plan limits and inactivity-pause policy in the Supabase d
 - Bodies of about 6 MB or more get a gateway 504 instead of 413.
 - The creation form is not persisted and `requestKey` lives in memory only, so reloading mid-request can leave an orphan exchange.
 - `@heroui/number-input` is no longer used.
+- Future task: review how the Supabase secrets (`LINK_ENCRYPTION_KEY`, `CLEANUP_SECRET`) are managed, backed up and rotated, and evaluate simpler and safer alternatives. Today the key is stable and cannot be rotated without breaking existing organizer panels.
+- Per-link cap (20 failures per hour): whoever holds a participant link can use up its attempts and lock that link for up to an hour. Inherent to a per-link cap; accepted for the MVP.
+- Logo renewal depends on the device clock: `useRemoteData` compares `logoUrlExpiresAt` (server time) with `Date.now()`. A clock more than about 9 minutes behind lets the signed URL expire before the reload; a clock ahead reloads every 30 seconds while the page is open. Fix idea: send a relative TTL instead of an absolute time.
+- A failed quiet logo renewal is not retried, and `src/hooks/useRemoteData.js` has no automated tests (the project has no DOM test environment yet).
