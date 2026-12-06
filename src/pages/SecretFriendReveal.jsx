@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useParams } from "react-router-dom"
-import { Input } from "@heroui/input"
 import GamePage from "../components/ui/GamePage"
 import Card from "../components/ui/Card"
 import Button from "../components/ui/Button"
 import Icon from "../components/ui/Icon"
 import { inputClassNames } from "../components/ui/fieldStyles"
 import ExchangeSummary, { Detail } from "../components/secret-friend/ExchangeSummary"
+import ChristmasDecor from "../components/secret-friend/ChristmasDecor"
+import PasswordField from "../components/secret-friend/PasswordField"
 import LoadFailure from "../components/secret-friend/LoadFailure"
 import Notice from "../components/secret-friend/Notice"
 import PrivacyModal from "../components/secret-friend/PrivacyModal"
@@ -24,6 +25,7 @@ const Result = ({ name, onHide }) => {
 
     return (
         <Card className="flex animate-secret-reveal flex-col items-center gap-gutter-md text-center motion-reduce:animate-none">
+            <ChristmasDecor />
             <span className="inline-flex size-14 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
                 <Icon name="redeem" className="text-display-lg-mobile" />
             </span>
@@ -99,7 +101,7 @@ const RevealScreen = ({ token }) => {
     const dead = isDeadLink(revealError) ? revealError : null
 
     return (
-        <GamePage title="Tu amigo secreto">
+        <GamePage title="Tu amigo secreto" decoration={<ChristmasDecor />}>
             {dead && <LoadFailure error={dead} />}
             {!dead && !data && loading && <p role="status" className="font-body text-body-lg text-on-surface-variant">Cargando tu invitación…</p>}
             {!dead && !data && !loading && error && <LoadFailure error={error} onRetry={reload} />}
@@ -119,10 +121,9 @@ const RevealScreen = ({ token }) => {
                     ) : (
                         <Card>
                             <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
-                                <Input
+                                <PasswordField
                                     ref={passwordRef}
                                     isRequired
-                                    type="password"
                                     autoComplete="off"
                                     label="Contraseña del intercambio"
                                     labelPlacement="outside"

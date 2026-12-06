@@ -1,6 +1,7 @@
 import { useState } from "react"
 import Button from "../ui/Button"
 import Modal from "../ui/Modal"
+import ChristmasDecor from "./ChristmasDecor"
 import Notice from "./Notice"
 
 // Mandatory confirmation before the irreversible draw.
@@ -10,7 +11,10 @@ const ConfirmDrawModal = ({ participantCount, submitting, error, onConfirm, onCa
 
     return (
         <Modal labelledBy="confirm-draw-title" describedBy="confirm-draw-terms" onClose={close}>
-            <h2 id="confirm-draw-title" className="font-title text-title-lg">Confirma el sorteo</h2>
+            <div className="flex items-center justify-between gap-gutter-md">
+                <h2 id="confirm-draw-title" className="font-title text-title-lg">Confirma el sorteo</h2>
+                <ChristmasDecor />
+            </div>
             <div id="confirm-draw-terms" className="flex flex-col gap-gutter-md">
                 <ul className="flex list-disc flex-col gap-gutter-sm pl-5 font-body text-body-md">
                     <li>El sorteo es definitivo para los {participantCount} participantes.</li>

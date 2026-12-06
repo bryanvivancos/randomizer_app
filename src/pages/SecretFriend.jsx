@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Input, Textarea } from "@heroui/input"
-import { DateInput } from "@heroui/date-input"
 import GamePage from "../components/ui/GamePage"
 import Card from "../components/ui/Card"
 import Button from "../components/ui/Button"
 import Icon from "../components/ui/Icon"
 import { dateInputClassNames, inputClassNames, textareaClassNames } from "../components/ui/fieldStyles"
 import ConfirmDrawModal from "../components/secret-friend/ConfirmDrawModal"
+import ChristmasDecor from "../components/secret-friend/ChristmasDecor"
+import DatePickerField from "../components/secret-friend/DatePickerField"
 import LogoField from "../components/secret-friend/LogoField"
+import PasswordField from "../components/secret-friend/PasswordField"
 import Notice from "../components/secret-friend/Notice"
 import ParticipantsPreview from "../components/secret-friend/ParticipantsPreview"
 import SavedExchanges from "../components/secret-friend/SavedExchanges"
@@ -145,6 +147,7 @@ const SecretFriend = () => {
     return (
         <GamePage
             title="Amigo secreto"
+            decoration={<ChristmasDecor />}
             description="Completa los datos, sortea y comparte con cada persona su enlace personal. Sin cuentas ni correos."
         >
             {!secretFriendApi.isConfigured && (
@@ -158,7 +161,8 @@ const SecretFriend = () => {
                     <h2 className="font-title text-title-lg text-on-surface">Datos del intercambio</h2>
                     <Input isRequired label="Nombre del intercambio" placeholder="Navidad en la oficina" classNames={inputClassNames} {...fieldProps("name")} />
                     <Input isRequired label="Tu nombre (organizas)" placeholder="Ingresa tu nombre" classNames={inputClassNames} {...fieldProps("organizerName")} />
-                    <DateInput
+                    <DatePickerField
+                        min={todayIso()}
                         isRequired
                         label="Fecha del intercambio"
                         labelPlacement="outside"
@@ -167,7 +171,6 @@ const SecretFriend = () => {
                         isInvalid={Boolean(errors.eventDate)}
                         errorMessage={errors.eventDate}
                         variant="bordered"
-                        startContent={<Icon name="calendar_today" className="text-title-lg text-on-surface-variant" />}
                         classNames={dateInputClassNames}
                     />
                     <div className="grid grid-cols-1 items-start gap-gutter-md sm:grid-cols-[minmax(0,1fr)_8rem]">
@@ -239,9 +242,8 @@ const SecretFriend = () => {
 
                 <Card className="flex flex-col gap-gutter-md">
                     <h2 className="font-title text-title-lg text-on-surface">Contraseña del intercambio</h2>
-                    <Input
+                    <PasswordField
                         isRequired
-                        type="password"
                         autoComplete="new-password"
                         label="Contraseña general"
                         description={`Mínimo ${LIMITS.passwordMin} caracteres. Compártela con los participantes: la necesitarán para ver su resultado.`}

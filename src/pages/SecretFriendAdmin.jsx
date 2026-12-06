@@ -7,6 +7,7 @@ import Icon from "../components/ui/Icon"
 import CopyButton from "../components/secret-friend/CopyButton"
 import ExchangeSummary, { Detail } from "../components/secret-friend/ExchangeSummary"
 import LoadFailure from "../components/secret-friend/LoadFailure"
+import ChristmasDecor from "../components/secret-friend/ChristmasDecor"
 import Notice from "../components/secret-friend/Notice"
 import { useRemoteData } from "../hooks/useRemoteData"
 import { secretFriendApi } from "../logic/secret-friend/client"
@@ -50,7 +51,7 @@ const AdminPanel = ({ token }) => {
     }, [])
 
     return (
-        <GamePage title="Panel del organizador" backTo="/secret-friend" backLabel="Amigo secreto">
+        <GamePage title="Panel del organizador" backTo="/secret-friend" backLabel="Amigo secreto" decoration={<ChristmasDecor />}>
             {!dead && (
                 <Notice tone="warning" title="Guarda este enlace de administración">
                     <p>No lo compartas con los participantes. Si lo pierdes junto con los datos de tu navegador, no podrás recuperar el acceso.</p>
