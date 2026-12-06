@@ -186,6 +186,10 @@ spacing:
 
 Both modes are first class. Dark mode is enabled by `<html data-theme="dark">` (set before first paint in `index.html`, toggled by `ThemeToggle`). Every color is consumed through a semantic token defined in `src/index.css` (`:root` and `[data-theme="dark"]`), so components never use raw hex values. The light-mode hex values and surfaces quoted in this document are the `:root` values; their `dark` counterparts replace them automatically. New UI must be checked in both modes, including contrast and focus visibility.
 
+### Form placeholders
+
+Placeholders use the semantic token `--placeholder` (`text-placeholder`), defined per theme in `src/index.css` as `on-surface-variant` at partial opacity: 78% in light mode and 60% in dark mode. Both reach at least 4.5:1 against the field background and stay clearly dimmer than typed text (`on-surface`). Never lower the opacity of typed values, labels or helper text, and never use raw colors or per-component opacity for placeholders: new fields get the token from the global `::placeholder` rule and from `src/components/ui/fieldStyles.js`.
+
 ## Elevation & Depth
 
 Depth is achieved through **Tonal Layers** (`surface` → `surface-container-lowest` pure white cards) paired with ultra-soft ambient elevation rather than heavy borders. Cards sit cleanly on the `#F9F9F9` canvas with subtle diffused shadow (`0 4px 24px rgba(0,0,0,0.04)`) and lift slightly on hover.

@@ -57,6 +57,11 @@
 
   --shadow-card: 0 4px 24px rgb(0 0 0 / 0.04);
   --shadow-chip: 0 2px 8px rgb(0 0 0 / 0.03);
+
+  /* Placeholder text: on-surface-variant at partial opacity so it reads as a hint, not a
+     value. 78% gives 4.7:1 against the field background (#f3f3f3) in light mode, while the
+     typed text (on-surface) stays at 15:1. */
+  --placeholder: color-mix(in srgb, var(--on-surface-variant) 78%, transparent);
 }
 
 [data-theme="dark"] {
@@ -107,6 +112,9 @@
   --warning: #b45309;
   --on-warning: #ffffff;
 
+  /* 60% gives 4.5:1 against the dark field background (#1a1c1c). */
+  --placeholder: color-mix(in srgb, var(--on-surface-variant) 60%, transparent);
+
   --shadow-card: 0 4px 24px rgb(0 0 0 / 0.4);
   --shadow-chip: 0 2px 8px rgb(0 0 0 / 0.25);
 }
@@ -144,6 +152,7 @@
   --color-on-surface: var(--on-surface);
   --color-surface-variant: var(--surface-variant);
   --color-on-surface-variant: var(--on-surface-variant);
+  --color-placeholder: var(--placeholder);
   --color-outline: var(--outline);
   --color-outline-variant: var(--outline-variant);
   --color-inverse-surface: var(--inverse-surface);
@@ -262,6 +271,9 @@
     -webkit-font-smoothing: antialiased;
     min-height: 100dvh;
   }
+  /* Every input and textarea, HeroUI included, shows hints with the shared token.
+     opacity 1 because Firefox dims placeholders by default and the token already carries it. */
+  ::placeholder { color: var(--placeholder); opacity: 1; }
   :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;

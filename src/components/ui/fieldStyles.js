@@ -13,7 +13,7 @@ export const inputClassNames = {
     mainWrapper: "w-full",
     inputWrapper: plainWrapper,
     innerWrapper: `${box} flex !h-12 items-center gap-2`,
-    input: "w-full bg-transparent font-body text-body-lg !text-on-surface placeholder:text-on-surface-variant outline-none",
+    input: "w-full bg-transparent font-body text-body-lg !text-on-surface placeholder:!text-placeholder outline-none",
     // HeroUI ships this slot as `hidden` and relies on variants Tailwind does not generate here.
     helperWrapper: "flex flex-col px-1 pt-1",
     description: "font-label text-label-sm !text-on-surface-variant",
@@ -34,7 +34,7 @@ export const dateInputClassNames = {
     inputWrapper: "flex w-full flex-col !items-stretch !gap-0 !p-0",
     innerWrapper: `${box} flex !h-12 !items-center gap-2`,
     input: "flex items-center font-body text-body-lg",
-    segment: "rounded-sm !text-on-surface data-[placeholder=true]:!text-on-surface-variant focus:bg-primary-container focus:!text-on-primary-container data-[placeholder=true]:focus:!text-on-primary-container outline-none",
+    segment: "rounded-sm !text-on-surface data-[placeholder=true]:!text-placeholder focus:bg-primary-container focus:!text-on-primary-container data-[placeholder=true]:focus:!text-on-primary-container outline-none",
     helperWrapper: `!static ${inputClassNames.helperWrapper}`,
     errorMessage: inputClassNames.errorMessage,
 }
