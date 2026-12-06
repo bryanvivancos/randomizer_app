@@ -15,8 +15,8 @@ Branch: feat/frontend-redesign. Strategy: single integration into main (publish 
 - T1 (S1-S4) countdown logic, settings, modal - inline - done - commit: be326b0, 1a1ba23, db8c250
 - T2 (S5) Secret Friend unavailable - inline - done - commit: 5d07d37, 9a5a5eb
 - T3 (S6) browser + independent verification - verifier agent - done - RED 3 failed, GREEN 68/68
-- T4 (S7) commits, review, merge, push, deploy check - inline - pending
-- T5 (S8) memory, cloud sync, summary - inline - pending
+- T4 (S7) commits, review, merge, push, deploy check - inline - done - main c4c1fce
+- T5 (S8) memory, cloud sync, summary - inline - done - cloud sync pending (no token)
 
 ## Log
 - L1 (2026-12-05) user request (verbatim):
@@ -30,3 +30,8 @@ Branch: feat/frontend-redesign. Strategy: single integration into main (publish 
 - L3 (2026-12-05) user: headless Chrome must use `--use-mock-keychain` and an isolated temporary `--user-data-dir`; never access the personal profile or modify the Keychain.
 - L4 evidence: lint clean, 68/68 tests, build ok (existing >500 kB warning), 128/128 headless Chrome checks. Independent verifier: no blockers, S1-S6 met. Fixed afterwards: double click cancel/redraw, held Enter, backdrop focus, README wording. Pending: countdown start live-region announcement untested with a real screen reader; reveal "Cerrar" below fold on 568x320 landscape; Safari/Firefox/real devices untested; modal/guard have no committed DOM tests.
 - Note: untracked `src/assets/design_system.md` appeared during the session; not part of this feature, left untouched.
+- L5 (2026-12-05) native review review-3d5df0ef49b4ceea (reliability, escalation item 6, consent granted): approved and acknowledged. Advisory follow-ups: R3-001 modal/draw/route wiring has no committed DOM test; R3-002 tighten the preference fallback test (assert exact defaults).
+- L6 release: main fast-forwarded 98a6d08..c4c1fce and pushed; Vercel deployment 8318780286 success; 128/128 headless Chrome checks against https://randomizer-app-psi.vercel.app/.
+
+## Next iteration
+- Amigo Secreto functional review, including the duplicate-names recursion in asignSecretFriend; re-enable via `available` in src/data/games.js.
