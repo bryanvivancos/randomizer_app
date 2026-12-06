@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import confetti from "canvas-confetti"
 import { Input, Textarea } from "@heroui/input"
 import WinnerModal from "../components/WinnerModal"
+import CountdownSettings from "../components/CountdownSettings"
 import GamePage from "../components/ui/GamePage"
 import Card from "../components/ui/Card"
 import Button from "../components/ui/Button"
@@ -10,6 +11,12 @@ import { inputClassNames, textareaClassNames } from "../components/ui/fieldStyle
 import { resetFields } from "../logic/roulette/storage/resetFields"
 import { useSaveToStorage } from "../hooks/hooks"
 import { selectWinner } from "../logic/roulette/selectWinner"
+import {
+    COUNTDOWN_STORAGE_KEY,
+    parsePositiveInteger,
+    parsePreference,
+    preferenceSeconds,
+} from "../logic/roulette/countdown"
 
 const ALERT_MS = 5000
 
@@ -27,20 +34,24 @@ function Roulette() {
     // Participants typed in the textarea, one per line (persisted in localStorage)
     const [textValue, setTextValue] = useState(() => window.localStorage.getItem("textValue") || "")
     const [noWinners, setInputWinners] = useState("")
-    const [winners, setWinners] = useState([])
-    const [showModal, setShowModal] = useState(false)
+    // Countdown before the reveal (persisted in localStorage)
+    const [countdown, setCountdown] = useState(() => {
+        try {
+            return parsePreference(window.localStorage.getItem(COUNTDOWN_STORAGE_KEY))
+        } catch {
+            return parsePreference(null)
+        }
+    })
+    const [durationError, setDurationError] = useState(false)
+    // The finished draw being presented: { winners, seconds }, or null when the modal is closed
+    const [draw, setDraw] = useState(null)
+    const drawOpen = useRef(false)
+    const durationRef = useRef(null)
     const [showAlert, setShowAlert] = useState(false)
     const alertTimer = useRef(null)
 
     // Clear the pending alert timer on unmount
     useEffect(() => () => clearTimeout(alertTimer.current), [])
-
-    // Fire confetti once each time the winners modal opens (skipped for reduced motion)
-    useEffect(() => {
-        if (!showModal) return
-        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
-        confetti({ particleCount: 60, spread: 100, origin: { y: 0.8 } })
-    }, [showModal])
 
     const handleValueChange = (index, value) => {
         setInputFields((fields) => fields.map((field, i) => (i === index ? { ...field, value } : field)))
@@ -54,20 +65,51 @@ function Roulette() {
         setInputFields((fields) => fields.filter((_, i) => i !== index))
     }
 
-    const handleWinner = (count) => {
-        const { showAlert: newAlert, winners: newWinners, showModal: newModal } = selectWinner({
-            noWinners: count,
-            inputsItem: inputFields,
-            textArea: textValue,
-        })
-
+    const showWinnersAlert = (visible) => {
         clearTimeout(alertTimer.current)
-        setShowAlert(Boolean(newAlert))
-        if (newAlert) {
+        setShowAlert(visible)
+        if (visible) {
             alertTimer.current = setTimeout(() => setShowAlert(false), ALERT_MS)
         }
-        setWinners(newWinners ?? [])
-        setShowModal(Boolean(newModal))
+    }
+
+    const handleWinner = (count) => {
+        // The ref blocks a second draw even before the modal has rendered
+        if (drawOpen.current) return
+
+        const seconds = preferenceSeconds(countdown)
+        setDurationError(seconds === null)
+        if (seconds === null) {
+            durationRef.current?.focus()
+            return
+        }
+
+        // selectWinner would accept 0 or negative counts, so the count is checked first
+        const result = parsePositiveInteger(count) === null
+            ? { showAlert: true }
+            : selectWinner({ noWinners: count, inputsItem: inputFields, textArea: textValue })
+
+        showWinnersAlert(Boolean(result.showAlert))
+        if (result.showModal) {
+            drawOpen.current = true
+            setDraw({ winners: result.winners, seconds })
+        }
+    }
+
+    const handleCountdownChange = (preference) => {
+        setCountdown(preference)
+        setDurationError(false)
+    }
+
+    const handleCloseModal = () => {
+        drawOpen.current = false
+        setDraw(null)
+    }
+
+    // Skipped for reduced motion
+    const celebrate = () => {
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
+        confetti({ particleCount: 60, spread: 100, origin: { y: 0.8 } })
     }
 
     useSaveToStorage({
@@ -78,6 +120,11 @@ function Roulette() {
     useSaveToStorage({
         key: "textValue",
         value: textValue,
+    })
+
+    useSaveToStorage({
+        key: COUNTDOWN_STORAGE_KEY,
+        value: JSON.stringify(countdown),
     })
 
     return (
@@ -172,11 +219,19 @@ function Roulette() {
                         // Enter triggers the draw
                         if (e.key === "Enter") {
                             e.preventDefault()
-                            if (noWinners.trim() !== "") handleWinner(noWinners)
+                            if (!e.repeat && noWinners.trim() !== "") handleWinner(noWinners)
                         }
                     }}
                     variant="flat"
                     classNames={{ ...inputClassNames, input: `${inputClassNames.input} font-mono` }}
+                />
+
+                <CountdownSettings
+                    preference={countdown}
+                    onChange={handleCountdownChange}
+                    isInvalid={durationError}
+                    inputRef={durationRef}
+                    onSubmit={() => handleWinner(noWinners)}
                 />
 
                 {showAlert && (
@@ -196,7 +251,14 @@ function Roulette() {
                 </Button>
             </Card>
 
-            {showModal && <WinnerModal winners={winners} onClose={() => setShowModal(false)} />}
+            {draw && (
+                <WinnerModal
+                    winners={draw.winners}
+                    seconds={draw.seconds}
+                    onReveal={celebrate}
+                    onClose={handleCloseModal}
+                />
+            )}
         </GamePage>
     )
 }

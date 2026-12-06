@@ -202,6 +202,9 @@
   --text-label-sm--line-height: 16px;
   --text-label-sm--letter-spacing: 0.2px;
   --text-label-sm--font-weight: 500;
+  --text-countdown: clamp(64px, 24vw, 96px);
+  --text-countdown--line-height: 1;
+  --text-countdown--font-weight: 700;
   --text-mono-md: 13px;
   --text-mono-md--line-height: 18px;
   --text-mono-md--font-weight: 500;
@@ -225,10 +228,15 @@
 
   --animate-surface-enter: surface-enter 260ms cubic-bezier(0.2, 0, 0, 1) both;
   --animate-fade-in: fade-in 160ms ease-out both;
+  --animate-countdown-tick: countdown-tick 320ms cubic-bezier(0.2, 0, 0, 1) both;
 
   @keyframes surface-enter {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes countdown-tick {
+    from { opacity: 0; transform: scale(1.25); }
+    to { opacity: 1; transform: scale(1); }
   }
   @keyframes fade-in {
     from { opacity: 0; }
