@@ -275,6 +275,17 @@ check('25 concurrent wrong passwords: exactly 5 are verified, then the pair is b
     assert.equal((await attempt(PASSWORD)).status, 200, 'the block ends after the window')
 })
 
+check('rotating addresses cannot exceed 20 failures per hour for one link', async () => {
+    const { linkToken } = state.admin.participants[4]
+    const responses = await Promise.all(Array.from({ length: 30 }, () => call({ action: 'reveal', linkToken, password: 'definitely-wrong' })))
+    assert.equal(responses.filter((r) => r.status === 401).length, 20, responses.map((r) => r.status).join())
+    const blocked = await call({ action: 'reveal', linkToken, password: PASSWORD })
+    assert.equal(blocked.status, 429)
+    assert.ok(blocked.body.error.retryAfterSeconds > 3000 && blocked.body.error.retryAfterSeconds <= 3600)
+    psql(`update public.sf_password_attempts set created_at = created_at - interval '61 minutes' where link_token_hash = '${await sha256(linkToken)}';`)
+    assert.equal((await call({ action: 'reveal', linkToken, password: PASSWORD })).status, 200, 'the block ends after the window')
+})
+
 check('a client cannot dodge the limit by forging x-forwarded-for', async () => {
     const { linkToken } = state.admin.participants[3]
     const statuses = []

@@ -2,6 +2,7 @@
 // The real ones are verified by supabase/tests/integration.mjs.
 const HOUR_MS = 3_600_000
 const WINDOW_MS = 15 * 60_000
+const LINK_WINDOW_MS = 60 * 60_000
 
 export const createMemoryStore = ({ now }) => {
     const data = { exchanges: [], logos: new Map(), creations: [], attempts: [], nextAttemptId: 1 }
@@ -63,12 +64,17 @@ export const createMemoryStore = ({ now }) => {
             const found = byLink(hash)
             return found ? structuredClone({ ...found.exchange, label: found.participant.label }) : null
         },
+        // 5 failures per 15 minutes for each link and address, and 20 per hour for each link
         async reservePasswordAttempt(linkHash, ipHash) {
-            const recent = data.attempts.filter((a) => a.linkHash === linkHash && a.ipHash === ipHash && a.at > time() - WINDOW_MS)
-            if (recent.length >= 5) return { allowed: false, retryAfterSeconds: secondsUntil(recent[0].at + WINDOW_MS) }
+            const ofLink = data.attempts.filter((a) => a.linkHash === linkHash && a.at > time() - LINK_WINDOW_MS)
+            const ofPair = ofLink.filter((a) => a.ipHash === ipHash && a.at > time() - WINDOW_MS)
+            const clears = []
+            if (ofPair.length >= 5) clears.push(ofPair[0].at + WINDOW_MS)
+            if (ofLink.length >= 20) clears.push(ofLink[0].at + LINK_WINDOW_MS)
+            if (clears.length) return { allowed: false, retryAfterSeconds: secondsUntil(Math.max(...clears)) }
             const id = data.nextAttemptId++
             data.attempts.push({ id, linkHash, ipHash, at: time() })
-            return { allowed: true, attemptId: id, remaining: 4 - recent.length }
+            return { allowed: true, attemptId: id, remaining: Math.min(4 - ofPair.length, 19 - ofLink.length) }
         },
         async releasePasswordAttempt(id) {
             data.attempts = data.attempts.filter((a) => a.id !== id)

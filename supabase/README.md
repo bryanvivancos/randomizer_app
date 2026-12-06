@@ -34,11 +34,17 @@ Check the current free-plan limits and inactivity-pause policy in the Supabase d
 1. **Client IP header.** Rate limits trust `cf-connecting-ip`, else the last `x-forwarded-for` hop (`functions/_shared/http.js`). Locally a forged `cf-connecting-ip` bypasses both limits. On the hosted function send six wrong passwords while rotating forged `cf-connecting-ip` and `x-forwarded-for` values: the sixth must return 429. If it does not, change the header used before launch.
 2. **Password hashing CPU.** PBKDF2-SHA256 with 600000 iterations runs on every creation and every reveal. Create a 100-participant exchange and reveal repeatedly on the hosted function and watch the function logs for CPU or timeout errors.
 3. **CORS.** From the production origin the browser must succeed; `curl -H 'Origin: https://evil.example'` must receive no CORS headers (a 400 `invalid_input`). Confirm `ALLOWED_ORIGINS` matches the origin exactly.
-4. **Signed logo URLs.** Create an exchange with a logo and confirm `logoUrl` is a `https://<ref>.supabase.co/storage/v1/object/sign/...` URL, renders from the production origin and stops working once it expires. The bucket must stay private.
+4. **Signed logo URLs.** Create an exchange with a logo and confirm `logoUrl` is a `https://<ref>.supabase.co/storage/v1/object/sign/...` URL, renders from the production origin and stops working once it expires. The bucket must stay private. The response also carries `logoUrlExpiresAt` and the browser reloads the page quietly about a minute before it (`src/hooks/useRemoteData.js`).
+5. **Password attempts.** Each (link, address) pair gets 5 failures per 15 minutes and each link gets 20 failures per hour across all addresses (`sf_reserve_password_attempt`). Attempts are kept for an hour.
+6. **Expiry.** Data stays available through day 30 after the event date and expires at the next UTC midnight (`expires_at = event_date + 31 days`).
+
+## Operational notes
+
+- `supabase storage rm -r ss:///exchange-logos/` also deletes the bucket. To clear logos remove the objects by name, or recreate the bucket from the migration afterwards.
+- `supabase link` pins the remote service versions in `supabase/.temp`; if `supabase start` then fails to pull images, delete the version files there.
 
 ## Known non-blocking findings
 
-- No total cap on password guesses per link: attempts are limited per (link, IP) only.
 - `sf_create_exchange` guards the assignments count with `jsonb_array_length`, which does not reject SQL `NULL` (service role only).
 - A failing or misconfigured cleanup does not make the cron job fail; check `net._http_response` periodically.
 - `store.js` network failures and timeouts surface as raw errors and are untested.

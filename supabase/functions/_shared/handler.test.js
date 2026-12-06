@@ -138,12 +138,21 @@ describe('create', () => {
 
 describe('logo', () => {
     it('stores a valid logo and returns a signed URL', async () => {
-        const { createExchange, store } = setup()
+        const { createExchange, store, clock } = setup()
         const { admin } = await createExchange(creation({ logo: logoOf(PNG) }))
         const [[path, logo]] = [...store.data.logos]
         expect(path).toMatch(/^[0-9a-f-]{36}\.png$/)
         expect(logo.type).toBe('image/png')
         expect(admin.exchange.logoUrl).toContain(path)
+        // The browser renews the URL before this moment
+        expect(admin.exchange.logoUrlExpiresAt).toBe(new Date(clock.time + 600_000).toISOString())
+    })
+
+    it('reports no URL expiry when there is no logo', async () => {
+        const { createExchange } = setup()
+        const { admin } = await createExchange(creation())
+        expect(admin.exchange.logoUrl).toBeNull()
+        expect(admin.exchange.logoUrlExpiresAt).toBeNull()
     })
 
     it('accepts JPEG and WebP signatures', async () => {
@@ -224,6 +233,7 @@ describe('admin', () => {
             groupName: 'Acme',
             message: 'Bring a smile',
             logoUrl: null,
+            logoUrlExpiresAt: null,
         })
         expect(response.body.totals).toEqual({ total: 3, revealed: 0, pending: 3 })
         for (const participant of response.body.participants) {
@@ -249,7 +259,7 @@ describe('participant', () => {
         const { admin } = await createExchange()
         const response = await send({ action: 'participant', linkToken: admin.participants[1].linkToken })
         expect(response.body).toEqual({
-            exchange: { name: 'Office exchange', eventDate: '2026-12-24', budget: 50, currency: 'PEN', groupName: 'Acme', message: 'Bring a smile', logoUrl: null },
+            exchange: { name: 'Office exchange', eventDate: '2026-12-24', budget: 50, currency: 'PEN', groupName: 'Acme', message: 'Bring a smile', logoUrl: null, logoUrlExpiresAt: null },
             participant: { label: 'Beto' },
         })
     })
@@ -279,6 +289,29 @@ describe('reveal', () => {
         const { receiverId } = exchange.assignments.find((a) => a.giverId === first.id)
         expect(response.status).toBe(200)
         expect(response.body).toEqual({ assignedTo: { label: exchange.participants.find((p) => p.id === receiverId).label } })
+    })
+
+    it('caps failures per link across all addresses at 20 per hour', async () => {
+        const { reveal, second, clock } = await prepare()
+        for (let i = 0; i < 20; i += 1) {
+            const response = await reveal('wrong-password', { ip: `198.51.100.${i}` })
+            expect(response.status).toBe(401)
+        }
+        const blocked = await reveal(PASSWORD, { ip: '203.0.113.77' })
+        expect(blocked.status).toBe(429)
+        expect(blocked.body.error.code).toBe('too_many_attempts')
+        expect(blocked.body.error.retryAfterSeconds).toBeGreaterThan(900)
+        // Other links of the same exchange are not affected
+        expect((await reveal(PASSWORD, undefined, second.linkToken)).status).toBe(200)
+        clock.time += 60 * 60_000 + 1000
+        expect((await reveal(PASSWORD, { ip: '203.0.113.77' })).status).toBe(200)
+    })
+
+    it('reports the lower remaining count when the link cap is closer than the address cap', async () => {
+        const { reveal } = await prepare()
+        for (let i = 0; i < 17; i += 1) await reveal('wrong-password', { ip: `198.51.100.${i}` })
+        const response = await reveal('wrong-password', { ip: '203.0.113.5' })
+        expect(response.body).toEqual({ error: { code: 'wrong_password', remainingAttempts: 2 } })
     })
 
     it('records the first reveal and never overwrites it', async () => {

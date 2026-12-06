@@ -4,7 +4,7 @@ import { PASSWORD_ITERATIONS, createCipher, hashPassword, hmacHex, isToken, rand
 import { drawAssignments } from './draw.js'
 import { ApiError, describeError, logToConsole } from './errors.js'
 import { clientNetwork, corsHeaders, errorResponse, jsonResponse, readJson } from './http.js'
-import { parseLogo } from './logo.js'
+import { LOGO_URL_SECONDS, parseLogo } from './logo.js'
 import { LIMITS, labelParticipants, validateExchange } from './rules.js'
 
 const DAY_MS = 86_400_000
@@ -47,13 +47,15 @@ export const createSecretFriendHandler = ({
     const ipHashOf = (request) => hmacHex(linkKey, `ip:${clientNetwork(request.headers)}`)
 
     // A missing logo is not worth failing the whole page.
-    const logoUrlOf = async (path) => {
-        if (!path) return null
+    const logoOf = async (path) => {
+        const none = { logoUrl: null, logoUrlExpiresAt: null }
+        if (!path) return none
         try {
-            return await store.signLogoUrl(path)
+            const logoUrl = await store.signLogoUrl(path)
+            return { logoUrl, logoUrlExpiresAt: new Date(now().getTime() + LOGO_URL_SECONDS * 1000).toISOString() }
         } catch (error) {
             log({ fn: 'secret-friend', step: 'sign_logo', ...describeError(error) })
-            return null
+            return none
         }
     }
 
@@ -169,7 +171,7 @@ export const createSecretFriendHandler = ({
         const revealed = participants.filter((participant) => participant.revealedAt).length
 
         return jsonResponse(200, {
-            exchange: { ...publicExchange(row), organizerName: row.organizerName, logoUrl: await logoUrlOf(row.logoPath) },
+            exchange: { ...publicExchange(row), organizerName: row.organizerName, ...await logoOf(row.logoPath) },
             participants,
             totals: { total: participants.length, revealed, pending: participants.length - revealed },
         })
@@ -178,7 +180,7 @@ export const createSecretFriendHandler = ({
     const participant = async (body) => {
         const { row } = await lookup(body.linkToken, (hash) => store.getParticipant(hash))
         return jsonResponse(200, {
-            exchange: { ...publicExchange(row), logoUrl: await logoUrlOf(row.logoPath) },
+            exchange: { ...publicExchange(row), ...await logoOf(row.logoPath) },
             participant: { label: row.label },
         })
     }

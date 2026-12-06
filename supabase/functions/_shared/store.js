@@ -1,9 +1,10 @@
 // Persistence through the Supabase REST APIs with the service role. Every database
 // operation is a SQL function; the tables themselves are not accessible.
 import { ConfigError } from './errors.js'
+import { LOGO_URL_SECONDS } from './logo.js'
 
 export const LOGO_BUCKET = 'exchange-logos'
-const SIGNED_URL_SECONDS = 600
+const SIGNED_URL_SECONDS = LOGO_URL_SECONDS
 const TIMEOUT_MS = 10_000
 
 class StoreError extends Error {
