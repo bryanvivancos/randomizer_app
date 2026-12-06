@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import App from './pages/App'
 import Layout from './components/Layout'
+import AvailableGame from './components/AvailableGame'
 import Roulette from './pages/Roulette'
 import NotFound from './pages/NotFound'
 import "./index.css"
@@ -20,11 +21,17 @@ createRoot(document.getElementById('root')).render(
 						<Route path='/' element={<App />} />
 						<Route path='/roulette' element={<Roulette />} />
 						<Route path='/rand-num-generator' element={<RandNumGen />} />
-						<Route path='/secret-friend' element={<SecretFriend />} />
+						<Route path='/secret-friend' element={
+							<AvailableGame id='secret-friend'>
+								<SecretFriend />
+							</AvailableGame>
+						} />
 						<Route path='/secret-friend-sent-confirmation' element={
-							<ProtectedRoute>
-								<SentSecretFriendConfirmation />
-							</ProtectedRoute>
+							<AvailableGame id='secret-friend'>
+								<ProtectedRoute>
+									<SentSecretFriendConfirmation />
+								</ProtectedRoute>
+							</AvailableGame>
 						} />
 						<Route path='/*' element={<NotFound />} />
 					</Route>

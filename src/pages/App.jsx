@@ -14,7 +14,7 @@ function App() {
             <section className="flex max-w-2xl flex-col gap-gutter-sm md:gap-gutter-md">
                 <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">Elige un juego y empieza en segundos</h1>
                 <p className="max-w-prose text-pretty font-body text-body-md md:text-body-lg text-on-surface-variant">
-                    Organiza sorteos justos, elige números al azar o reparte el amigo secreto sin cuentas ni descargas.
+                    Organiza sorteos justos y elige números al azar sin cuentas ni descargas.
                 </p>
             </section>
 

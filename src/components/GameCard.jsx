@@ -2,9 +2,11 @@ import { Link } from "react-router-dom"
 import Button from "./ui/Button"
 import Card from "./ui/Card"
 import Icon from "./ui/Icon"
+import { isGameAvailable } from "../data/games"
 
 const GameCard = ({ game }) => {
-    const { title, description, meta, badge, icon, to, cta, featured } = game
+    const { id, title, description, meta, badge, icon, to, cta, featured } = game
+    const available = isGameAvailable(id)
 
     if (featured) {
         return (
@@ -16,6 +18,7 @@ const GameCard = ({ game }) => {
                                 <Icon name={icon} className="text-title-lg" />
                             </span>
                             {badge && <span className="whitespace-nowrap rounded-full bg-surface-variant px-3 py-1 font-label text-label-sm text-on-surface-variant">{badge}</span>}
+                            {!available && <span className="whitespace-nowrap rounded-full bg-surface-container-high px-3 py-1 font-label text-label-sm text-on-surface-variant">Próximamente</span>}
                         </div>
                         <span className="whitespace-nowrap font-mono text-mono-md tabular-nums text-on-surface-variant">{meta}</span>
                     </div>
@@ -23,7 +26,7 @@ const GameCard = ({ game }) => {
                 </header>
                 <p className="max-w-prose text-pretty font-body text-body-md md:text-body-lg text-on-surface-variant">{description}</p>
                 <footer>
-                    <Button to={to} trailingIcon="arrow_forward" className="w-full md:w-auto">{cta}</Button>
+                    <Button to={available ? to : undefined} disabled={!available} trailingIcon="arrow_forward" className="w-full md:w-auto">{cta}</Button>
                 </footer>
             </Card>
         )

@@ -11,7 +11,7 @@ export const GAMES = [
     {
         id: "secret-friend",
         title: "Amigo secreto",
-        description: "Reparte parejas al azar para Navidad. Ingresa los participantes, el presupuesto y la fecha del evento. El envío de resultados llegará pronto.",
+        description: "Pronto podrás repartir parejas al azar para Navidad con los participantes, el presupuesto y la fecha del evento.",
         meta: "Mín. 3 personas",
         badge: "Especial Navidad",
         icon: "redeem",
@@ -19,6 +19,8 @@ export const GAMES = [
         cta: "Organizar intercambio",
         categories: ["navidad", "grupos"],
         featured: true,
+        // Paused until its functional review: the card shows "Próximamente" and routes redirect home
+        available: false,
     },
     {
         id: "roulette",
@@ -41,3 +43,9 @@ export const GAMES = [
         categories: ["azar"],
     },
 ]
+
+// Games are available unless their entry says otherwise.
+export const isGameAvailable = (id) => {
+    const game = GAMES.find((entry) => entry.id === id)
+    return Boolean(game) && game.available !== false
+}
