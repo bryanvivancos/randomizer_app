@@ -78,7 +78,7 @@ const WinnerModal = ({ winners, seconds, onReveal, onClose }) => {
                 aria-modal="true"
                 aria-labelledby="winner-modal-title"
                 tabIndex={-1}
-                className="flex w-full min-w-0 max-w-md animate-surface-enter flex-col items-center gap-gutter-md rounded-xl bg-surface-container-lowest p-6 text-on-surface shadow-card md:p-8"
+                className="flex w-full min-w-0 max-w-md animate-surface-enter outline-none flex-col items-center gap-gutter-md rounded-xl bg-surface-container-lowest p-6 text-on-surface shadow-card md:p-8"
             >
                 <span className="inline-flex size-14 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
                     <Icon name="trophy" className="text-display-lg-mobile" />
