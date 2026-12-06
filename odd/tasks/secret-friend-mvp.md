@@ -252,13 +252,13 @@ Local configuration: `.env.example` (frontend) and `supabase/functions/.env.exam
 | ID | Task | Specs | Route | Status |
 |----|------|-------|-------|--------|
 | T0 | Shared validation rules and contract | S3, S9, S12, S13 | inline | done (RED then GREEN, 82/82) |
-| T1 | Data model, RLS, storage, cron, config | S8, S9 | delegated (backend writer) | pending |
-| T2 | Draw algorithm and crypto helpers | S5, S9 | delegated (backend writer) | pending |
-| T3 | Edge Functions: create, admin, participant, reveal, cleanup | S3–S9, S13 | delegated (backend writer) | pending |
-| T4 | Creation form, confirmation modal, routes, availability flag | S3, S4, S11, S12, S13 | delegated (frontend writer) | pending |
-| T5 | Organizer panel | S6, S9, S13 | delegated (frontend writer) | pending |
-| T6 | Participant reveal screen | S7, S9, S13 | delegated (frontend writer) | pending |
-| T7 | Design system adaptation, project instructions | S2 | inline | pending |
+| T1 | Data model, RLS, storage, cron, config | S8, S9 | delegated (backend writer) | done (b954427; local stack 13/13) |
+| T2 | Draw algorithm and crypto helpers | S5, S9 | delegated (backend writer) | done (b954427) |
+| T3 | Edge Functions: create, admin, participant, reveal, cleanup | S3–S9, S13 | delegated (backend writer) | done (b954427; RED 5 suites, GREEN) |
+| T4 | Creation form, confirmation modal, routes, availability flag | S3, S4, S11, S12, S13 | delegated (frontend writer) | implemented (b0bf693); browser check pending |
+| T5 | Organizer panel | S6, S9, S13 | delegated (frontend writer) | implemented (b0bf693); browser check pending |
+| T6 | Participant reveal screen | S7, S9, S13 | delegated (frontend writer) | implemented (b0bf693); browser check pending |
+| T7 | Design system adaptation, project instructions | S2 | inline | done (d009e8a) |
 | T8 | Integration, independent verification, browser checks | S8–S11 | verifier | pending |
 
 ## Log
@@ -474,3 +474,11 @@ No habilitar Amigo Secreto públicamente, hacer push ni desplegar hasta que la i
 Registra las decisiones, avances, pruebas y pendientes en Engram. Sincroniza con Engram Cloud cuando esté disponible.
 
 Evita la sobreingeniería y no amplíes el alcance definido.
+
+### L2 — Writers delivered (2026-12-05)
+
+- Commits: b954427 backend, b0bf693 frontend. Parent run on the combined tree: `pnpm test` 214/214, `pnpm lint` clean, `pnpm build` ok (537.69 kB chunk warning).
+- `.env.example` and `supabase/functions/.env.example` NOT created: writes denied by the user's permission settings; not worked around. Pending the user.
+- Frontend deviations: no draft persistence or reset in the creation form; `requestKey` kept in memory only; WhatsApp message omits the password; `@heroui/number-input` now unused in package.json.
+- Open risks: client IP header behaviour and PBKDF2 CPU time unverified on hosted Supabase.
+- Next: independent verification (risk items 1-5), then native review.
