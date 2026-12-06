@@ -482,3 +482,18 @@ Evita la sobreingeniería y no amplíes el alcance definido.
 - Frontend deviations: no draft persistence or reset in the creation form; `requestKey` kept in memory only; WhatsApp message omits the password; `@heroui/number-input` now unused in package.json.
 - Open risks: client IP header behaviour and PBKDF2 CPU time unverified on hosted Supabase.
 - Next: independent verification (risk items 1-5), then native review.
+
+### L3 — Verification and review round (2026-12-05)
+
+- User authorized module reviews with per-candidate consent, no commits/push/deploy/Supabase Cloud changes; later asked for proportional review (skip visual/presentation changes).
+- Full-range native review refused (`lens_context_budget_exceeded`, 75 files / 5964 lines). Learning saved in Engram (process/small-reviewable-units).
+- Independent verifier: no blockers; findings fixed uncommitted in `rules.js` (date window = today + 2 years, budget >= 0.01, control characters and lone surrogates removed). RED 4 tests, GREEN 216/216, lint clean, build ok, integration 13/13.
+- Native reviews (scratch worktrees, no commits), all approved with advisories only: M1 DB/RLS (risk, reliability), M2 security handler/crypto (risk), M3 draw + store (risk, reliability), M4+M6 Edge entrypoints, cleanup, logo, integration script (risk, resilience). Frontend not natively reviewed by user's proportionality rule; covered by browser verification.
+- Advisories: no total cap per link for password guesses (only per link+IP); NULL `p_assignments` guard fails open (service role only); cleanup cron failures are silent; store network errors untested; unconfigured cleanup returns 500.
+- Pending for the user: `.env.example` files (permission denied), hosted checks (IP header, PBKDF2 CPU, CORS), remote Supabase setup, approval to commit the validation fix.
+
+### L4 — Commits and hosted setup (2026-12-05)
+
+- User authorized local commits of the validation fixes and creating both `.env.example` files. The Write tool still refused both paths ("directory denied by your permission settings"); not worked around. The permission rule must be changed by the user, or the files created manually (contents in the earlier hand-backs and `supabase/README.md`).
+- `src/assets/design_system.md` and `CLAUDE.md` (which references it) are tracked since d009e8a.
+- Hosted setup steps, manual vs CLI split, the four pre-launch checks (client IP header, PBKDF2 CPU, CORS, signed URLs) and the non-blocking findings are in `supabase/README.md`. Nothing remote was run.
