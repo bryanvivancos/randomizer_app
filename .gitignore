@@ -23,5 +23,12 @@ dist-ssr
 *.sln
 *.sw?
 
+# Environment files (only the examples are versioned)
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+
 # Local agent tooling
 .atl/

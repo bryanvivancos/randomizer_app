@@ -30,4 +30,8 @@ export default [
       ],
     },
   },
+  {
+    files: ['supabase/**/*.js'],
+    languageOptions: { globals: { ...globals.es2021, ...globals.node, Deno: 'readonly' } },
+  },
 ]
