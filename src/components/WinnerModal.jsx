@@ -71,6 +71,8 @@ const WinnerModal = ({ winners, seconds, onReveal, onClose }) => {
         <div
             className="fixed inset-0 z-50 grid grid-cols-[minmax(0,1fr)] animate-fade-in place-items-center justify-items-center overflow-y-auto bg-scrim/60 p-gutter-md"
             onClick={handleBackgroundClick}
+            // Pressing on the backdrop must not move focus out of the dialog
+            onMouseDown={(e) => { if (e.target === e.currentTarget) e.preventDefault() }}
         >
             <div
                 ref={dialogRef}
@@ -113,7 +115,13 @@ const WinnerModal = ({ winners, seconds, onReveal, onClose }) => {
                     </div>
                 )}
 
-                <Button ref={closeRef} variant={revealed ? "primary" : "tonal"} onClick={onClose} className="w-full">
+                <Button
+                    ref={closeRef}
+                    variant={revealed ? "primary" : "tonal"}
+                    // The second click of a double click on the draw button can land on "Cancel"
+                    onClick={(e) => { if (revealed || e.detail <= 1) onClose() }}
+                    className="w-full"
+                >
                     {revealed ? "Cerrar" : "Cancelar"}
                 </Button>
             </div>

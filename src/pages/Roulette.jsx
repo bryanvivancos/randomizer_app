@@ -246,7 +246,13 @@ function Roulette() {
                     </div>
                 )}
 
-                <Button icon="casino" className="w-full" onClick={() => handleWinner(noWinners)}>
+                <Button
+                    icon="casino"
+                    className="w-full"
+                    // A double click or a held Enter must not start another draw
+                    onClick={(e) => { if (e.detail <= 1) handleWinner(noWinners) }}
+                    onKeyDown={(e) => { if (e.repeat) e.preventDefault() }}
+                >
                     Sortear ganadores
                 </Button>
             </Card>
