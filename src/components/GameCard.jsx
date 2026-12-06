@@ -13,7 +13,7 @@ const GameCard = ({ game }) => {
             <Card as="article" className="flex h-full flex-col justify-between gap-gutter-lg md:col-span-2 md:p-8">
                 <header className="flex flex-col gap-gutter-sm">
                     <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-                        <div className="flex items-center gap-gutter-sm">
+                        <div className="flex flex-wrap items-center gap-gutter-sm">
                             <span className="inline-flex size-11 items-center justify-center rounded-full bg-surface-variant text-primary">
                                 <Icon name={icon} className="text-title-lg" />
                             </span>
