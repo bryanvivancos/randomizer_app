@@ -23,6 +23,19 @@ describe('normalizeText', () => {
     })
 })
 
+describe('normalizeText control characters', () => {
+    it('drops control characters and lone surrogates the database cannot store', () => {
+        expect(normalizeText('a\u0000b\u0007c')).toBe('abc')
+        expect(normalizeText('Ana\ud800')).toBe('Ana')
+        expect(normalizeText('Ana \ud83c\udf84')).toBe('Ana \ud83c\udf84')
+    })
+
+    it('keeps line breaks in the message but removes other control characters', () => {
+        const { value } = validateExchange(input({ message: 'Hola\u0000\r\nMundo\u0007' }), { today })
+        expect(value.message).toBe('Hola\nMundo')
+    })
+})
+
 describe('parseParticipantList', () => {
     it('splits lines, normalizes them and drops blank ones', () => {
         expect(parseParticipantList(' Ana \r\n\n   \nBeto  Paz')).toEqual(['Ana', 'Beto Paz'])
@@ -76,11 +89,13 @@ describe('validateExchange', () => {
         expect(errorsFor({ eventDate: '2026-12-04' }).eventDate).toBeTruthy()
         expect(errorsFor({ eventDate: '2027-02-30' }).eventDate).toBeTruthy()
         expect(errorsFor({ eventDate: '2029-01-01' }).eventDate).toBeTruthy()
+        expect(errorsFor({ eventDate: '2028-12-31' }).eventDate).toBeTruthy()
+        expect(errorsFor({ eventDate: '2028-12-05' }).eventDate).toBeUndefined()
         expect(errorsFor({ eventDate: today }).eventDate).toBeUndefined()
     })
 
     it('rejects non positive, non finite, oversized or over precise budgets', () => {
-        for (const budget of [0, -1, Infinity, NaN, 1e12, 10.001]) expect(errorsFor({ budget }).budget).toBeTruthy()
+        for (const budget of [0, -1, Infinity, NaN, 1e12, 10.001, 1e-9, 0.004]) expect(errorsFor({ budget }).budget).toBeTruthy()
         expect(errorsFor({ budget: 19.99 }).budget).toBeUndefined()
     })
 
