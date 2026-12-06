@@ -33,3 +33,6 @@ export const parseLogo = (input) => {
 
     return { logo: { type, bytes, data, extension: EXTENSIONS[type] } }
 }
+
+// Lifetime of the signed URLs that show a logo. The browser renews them before they expire.
+export const LOGO_URL_SECONDS = 600
